@@ -516,8 +516,7 @@ body.ve-host .v51-structure-column .v51-persistent-tree>button{min-height:28px;p
 }
 
 
-/* Only the HashGarden desktop list owns this layout. */
-@media(min-width:1001px){
+/* The HashGarden list uses one proportional composition on every device. */
 #results.list>.project-row[data-project="hashgarden-demo"]:has(.hashgarden-list-features){min-height:140px;max-height:280px;height:auto}
 #results.list>.project-row[data-project="hashgarden-demo"]:has(.hashgarden-list-features)>.row-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,auto);gap:8px 12px;align-items:center}
 #results.list>.project-row[data-project="hashgarden-demo"]:has(.hashgarden-list-features)>.row-bottom>.description-wrap{grid-column:1/-1;grid-row:1;min-width:0}
@@ -525,7 +524,7 @@ body.ve-host .v51-structure-column .v51-persistent-tree>button{min-height:28px;p
 #results.list>.project-row[data-project="hashgarden-demo"] .hashgarden-list-features h3{font-size:12px;line-height:1.3;margin:0 0 6px}
 #results.list>.project-row[data-project="hashgarden-demo"] .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0}
 #results.list>.project-row[data-project="hashgarden-demo"] .feature-tile{height:auto;min-height:0;min-width:0;max-width:100%;padding:4px 2px;gap:4px;overflow-wrap:anywhere}
-#results.list>.project-row[data-project="hashgarden-demo"] .benefit-art{width:clamp(24px,3vw,32px);height:auto;aspect-ratio:1;min-width:0;padding:4px}
+#results.list>.project-row[data-project="hashgarden-demo"] .benefit-art{width:32px;height:auto;aspect-ratio:1;min-width:0;padding:4px}
 #results.list>.project-row[data-project="hashgarden-demo"] .feature-tile b{font-size:11px;line-height:1.3;white-space:normal}
 #results.list>.project-row[data-project="hashgarden-demo"]:has(.hashgarden-list-features)>.row-bottom>.project-cta{grid-column:2;grid-row:2;align-self:center;margin:0;min-width:0}
 #results.list>.project-row[data-project="hashgarden-demo"]:has(.hashgarden-list-features)>.row-bottom>.currency-groups{grid-column:1/-1;grid-row:3;min-width:0}
@@ -541,4 +540,22 @@ body.ve-host .v51-structure-column .v51-persistent-tree>button{min-height:28px;p
 .hashgarden-list-features .tone-1{--hg-tone-bg:#43275e;--hg-tone:#cf9dff}
 .hashgarden-list-features .tone-2{--hg-tone-bg:#1d4166;--hg-tone:#79c6ff}
 .hashgarden-list-features .tone-3{--hg-tone-bg:#194d3d;--hg-tone:#70e6ae}
-}
+
+/* Equal card proportions: device differences belong to the catalogue grid,
+   while fitCardLayouts scales the original authored layout to each grid cell. */
+#results.list>.project-row[data-project="hashgarden-demo"]{padding:7px 10px;gap:3px;box-sizing:border-box;aspect-ratio:470/170.515625;justify-content:space-between}
+#results.list>.project-row[data-project="hashgarden-demo"]>.project-main{gap:10px;flex-wrap:nowrap;align-items:center}
+#results.list>.project-row[data-project="hashgarden-demo"] .project-copy{flex:1 1 160px;min-width:0}
+#results.list>.project-row[data-project="hashgarden-demo"] .project-title{font-size:14px}
+#results.list>.project-row[data-project="hashgarden-demo"] .project-meta{font-size:9px;line-height:1.35;gap:1px 5px}
+#results.list>.project-row[data-project="hashgarden-demo"] .project-meta .platform-icons{display:inline-flex}
+#results.list>.project-row[data-project="hashgarden-demo"] .project-logo{width:36px;height:36px;font-size:31px;line-height:31px;flex-shrink:0}
+#results.list>.project-row[data-project="hashgarden-demo"] .project-logo>span{font-size:13px}
+#results.list>.project-row[data-project="hashgarden-demo"] .row-header-actions{gap:6px;flex-shrink:0}
+#results.list>.project-row[data-project="hashgarden-demo"] .row-header-actions .compact-ratings{gap:10px}
+#results.list>.project-row[data-project="hashgarden-demo"] .row-header-actions .compact-ratings span{font-size:7px;line-height:1.2}
+#results.list>.project-row[data-project="hashgarden-demo"] .row-header-actions .compact-ratings strong{font-size:13px;line-height:1.2}
+#results.list>.project-row[data-project="hashgarden-demo"] .project-cta{width:92px;gap:3px}
+#results.list>.project-row[data-project="hashgarden-demo"] .project-cta>button{font-size:10px;min-height:30px;height:30px;padding:4px 7px;line-height:1.2}
+#results.list>.project-row[data-project="hashgarden-demo"] .preview-description{font-size:11px;line-height:1.45}
+@media(min-width:1700px){body.lab-catalog:has(#results.list)>.shell{max-width:1920px}}

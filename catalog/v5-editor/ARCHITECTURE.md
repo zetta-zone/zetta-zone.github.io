@@ -6,6 +6,7 @@ This change is confined to `catalog/v5-editor`. It does not publish a site or mo
 
 - Common project fields in `zz-v5-editor-project-data-51` own text, logos, feature/currency icons, links and ratings. Shared appearance is stored under the project's `appearance.<theme>.<semantic role>` fields. Existing project theme tokens remain project-wide.
 - Each `zz-v5-editor-config-<project>-<view>-<device>-3` owns geometry and visibility. Geometry does not change when the light/dark theme changes. Appearance controls always update the common project layer.
+- HashGarden's **list** is an explicit exception: the same composition is kept in all three device records. Capturing a list draft synchronizes its geometry, content visibility and structure to the other two list drafts; Save retains the existing transactional backup. Cards/detail and other projects remain independent. The catalogue grid uses 1/2/3/4 columns, while each HashGarden list card scales its authored composition to the available cell without recording measured dimensions in its configuration.
 - `editor-architecture.js` defines the appearance/geometry allowlists and provides pure normalization, migration, copying and backed-up storage operations.
 
 ## Compatibility and recovery
