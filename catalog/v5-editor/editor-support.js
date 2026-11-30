@@ -28,7 +28,22 @@ n.style.setProperty(cssName(k),k==='width'?value:['auto','fit-content'].includes
 if(k.startsWith('separator'))return;if(['backgroundAlpha','textAlpha','borderAlpha'].includes(k))return;
 if(k==='zoom'&&n.matches('.project-logo img')){n.style.setProperty('scale',String(x),'important');n.parentElement.style.setProperty('overflow','visible','important');return}
 if(k==='offsetX'||k==='offsetY'){for(const axis of ['--ve-move-x','--ve-move-y'])if(!n.style.getPropertyValue(axis))n.style.setProperty(axis,'0px','important');if(getComputedStyle(n).display==='inline')n.style.setProperty('display','inline-block','important');n.style.setProperty(k==='offsetX'?'--ve-move-x':'--ve-move-y',Number(x)+'px','important');n.style.setProperty('translate','var(--ve-move-x,0px) var(--ve-move-y,0px)','important');return;}if(k==='color'&&n.matches('.dossier,.project-item'))n.style.setProperty('--photo-ink',x,'important');if(k==='backgroundImage'){background(n,x);return}if(k==='backgroundColor')n.style.setProperty('background-image','none','important');n.style.setProperty(cssName(k),typeof x==='number'?x+(unitless.has(k)?'':'px'):x,'important')}
-function read(v,d,p){try{const s=JSON.parse(localStorage.getItem(key(v,d,p))||(v==='detail'&&p!=='solfarmer-official-demo'?localStorage.getItem(legacy):'null'))||window.V5PublishedWorkspace?.config(key(v,d,p));return s?{...V5Architecture.normalize(s),sharedData:window.V51Model?.data()||V5Architecture.workspace().sharedData}:null}catch{return null}}
+// Adapt only dimensions from the attached owner export; later edits and other contexts survive.
+function restoreOwnerList(state,view,device,project){
+ if(!state||project!=='hashgarden-demo'||view!=='list'||device!=='desktop'||!state.customVisible?.['mx3bmnnr-49jo2'])return state;
+ const next=structuredClone(state);
+ for(const [id,style]of Object.entries(next.styles||{})){
+  if(id==='id:ve-custom-mx3bmnnr-49jo2'&&style.width===490&&style.height===21){
+   Object.assign(style,{width:'auto',height:'auto',maxWidth:'100%',minHeight:0,zoom:1});
+  }else if(id.includes('currency-groups:0')&&(style.height===53||(style.width===340&&style.height===32)||style.width===345)){
+   Object.assign(style,{width:id.endsWith('/div.currency-groups:0')?'fit-content':'auto',height:'auto',maxWidth:'100%',minHeight:0});
+  }else if(id.endsWith('/span.currency-item:3/span.coin-icon:0/img.currency-art:0')&&style.width===28&&style.height===28){
+   Object.assign(style,{width:'auto',height:'auto',maxWidth:'100%',minHeight:0});
+  }
+ }
+ return next;
+}
+function read(v,d,p){try{let s=JSON.parse(localStorage.getItem(key(v,d,p))||(v==='detail'&&p!=='solfarmer-official-demo'?localStorage.getItem(legacy):'null'))||window.V5PublishedWorkspace?.config(key(v,d,p));s=restoreOwnerList(s,v,d,p);return s?{...V5Architecture.normalize(s),sharedData:window.V51Model?.data()||V5Architecture.workspace().sharedData}:null}catch{return null}}
 function bundle(currentKey,current){const configs=structuredClone(window.V5PublishedWorkspace?.configs||{});for(const p of V4_PROJECTS)for(const v of views)for(const d of devices){const k=key(v,d,p.id),raw=localStorage.getItem(k);if(raw)configs[k]=JSON.parse(raw)}for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^zz-v5-editor-config-[a-z0-9-]+-(detail|cards|list)-(desktop|tablet|phone)-3$/.test(k)&&!configs[k]){try{configs[k]=JSON.parse(localStorage.getItem(k))}catch{}}}configs[currentKey]=current;return {schema:'zetta-zone/editor-workspace',version:5,configs:Object.fromEntries(Object.entries(configs).map(([k,v])=>[k,V5Architecture.normalize(v)])),legacy:JSON.parse(localStorage.getItem(legacy)||'null'),projectThemes:JSON.parse(localStorage.getItem('zz-v5-editor-project-themes-v1')||'{}'),ratings:JSON.parse(localStorage.getItem('zz-v5-editor-ratings-v1')||'{}'),sharedData:window.V51Model?.data()||{}}}
 // The normal catalogue only receives explicitly saved overrides. Its renderer and geometry remain in charge.
 const cardLimits=new WeakMap(),savedGeometry=new WeakMap();
@@ -72,5 +87,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide();if((e.key=
 addEventListener('resize',()=>requestAnimationFrame(fitCardLayouts));
 addEventListener('scroll',tipHide,true);addEventListener('resize',tipHide);
 
-window.V5EditorSupport={ownsGeometry,paint,cardLayout,fitCardLayouts,tooltips,build,legacy,views,devices,key,device,safeSource,library,sanitize,map,additions,asset,background,backgrounds,setStyle,read,bundle};
+window.V5EditorSupport={restoreOwnerList,ownsGeometry,paint,cardLayout,fitCardLayouts,tooltips,build,legacy,views,devices,key,device,safeSource,library,sanitize,map,additions,asset,background,backgrounds,setStyle,read,bundle};
 })();

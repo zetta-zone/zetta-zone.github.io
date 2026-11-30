@@ -44,9 +44,9 @@ test('read-time workspace migration includes unsaved drafts and never writes sto
  const local=new Storage({}),session=new Storage({'zz-v5-editor-drafts-3':JSON.stringify({[key()]:{state:raw}})});local.length=0;
  const ctx={window:{},localStorage:local,sessionStorage:session,addEventListener(){}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../editor-architecture.js'),'utf8'),ctx);assert.equal(ctx.V5Architecture.workspace().sharedData.rollercoin.fields.essence,'Unsaved text');assert.equal(local.writes,0);assert.equal(session.writes,0);
 });
-test('published owner RollerCoin configuration survives migration and a second round trip',()=>{
+test('published owner configurations preserve their original snapshots across migration',()=>{
  const ctx={window:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../published-workspace.js'),'utf8'),ctx);const published=JSON.parse(JSON.stringify(ctx.window.V5PublishedWorkspace.configs)),common=JSON.parse(JSON.stringify(ctx.window.V5PublishedWorkspace.common()));const first=A.migrate(published,common),second=A.migrate(first.configs,first.sharedData);
- for(const [k,value]of Object.entries(published))assert.deepEqual(first.configs[k].legacySnapshot,value);assert.deepEqual(second.sharedData,first.sharedData);assert.deepEqual(second.configs,first.configs);assert.equal(first.sharedData.rollercoin.fields.name,'RollerCoin NEW');assert.equal(first.sharedData.rollercoin.fields.essence,'Играй. Собирай. Майни.');
+ for(const [k,value]of Object.entries(published))assert.deepEqual(first.configs[k].legacySnapshot,value.architectureVersion===1?value.legacySnapshot:value);assert.deepEqual(second.sharedData,first.sharedData);assert.deepEqual(second.configs,first.configs);assert.equal(first.sharedData.rollercoin.fields.name,'RollerCoin NEW');assert.equal(first.sharedData.rollercoin.fields.essence,'Играй. Собирай. Майни.');
 });
 test('ambiguous target roles are skipped rather than applied to several unrelated nodes',()=>{
  const source=A.normalize(card({'id:ve-card/div.project-main:0':{height:65}}));const target=A.normalize({...card(),templateView:'detail',nodeRoles:{'id:header-one':'header','id:header-two':'header'}});const r=A.copyGeometry(source,target,['size']);assert.equal(r.unmatched.length,1);assert.equal(r.state.geometryRoles.header,undefined);
