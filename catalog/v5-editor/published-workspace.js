@@ -305,36 +305,29 @@ published.configs["zz-v5-editor-config-hashgarden-demo-list-desktop-3"]={
   "styles": {
     "id:ve-card": {
       "minWidth": 380,
-      "maxWidth": 470
+      "maxWidth": 470,
+      "minHeight": 140,
+      "maxHeight": 280
     },
     "id:ve-custom-mx3bmnnr-49jo2": {
       "zoom": 1,
       "width": "auto",
       "height": "auto",
-      "maxWidth": "100%",
-      "minHeight": 0
+      "maxWidth": "100%"
     },
     "id:ve-card/div.row-bottom:0/div.currency-groups:0": {
-      "height": "auto",
-      "width": "fit-content",
-      "maxWidth": "100%",
-      "minHeight": 0
+      "height": 53
     },
     "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0": {
-      "width": "auto",
+      "width": 340,
       "offsetX": 0,
       "offsetY": 0,
-      "height": "auto",
-      "maxWidth": "100%",
-      "minHeight": 0
+      "height": 32
     },
     "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0": {
-      "width": "auto",
+      "width": 345,
       "offsetX": 0,
-      "offsetY": 0,
-      "height": "auto",
-      "maxWidth": "100%",
-      "minHeight": 0
+      "offsetY": 0
     },
     "id:ve-card/div.project-main:0/div.project-copy:0/div.project-meta:0/span.platform-icons:0/span.undefined:0/svg:0": {
       "flexDirection": "column",
@@ -353,10 +346,8 @@ published.configs["zz-v5-editor-config-hashgarden-demo-list-desktop-3"]={
       "zoom": 1.2
     },
     "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:3/span.coin-icon:0/img.currency-art:0": {
-      "width": "auto",
-      "height": "auto",
-      "maxWidth": "100%",
-      "minHeight": 0
+      "width": 28,
+      "height": 28
     }
   },
   "themeStyles": null,
@@ -370,6 +361,11 @@ published.configs["zz-v5-editor-config-hashgarden-demo-list-desktop-3"]={
       "id": "id:ve-custom-mx3bmnnr-49jo2",
       "target": "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0",
       "where": "before"
+    },
+    {
+      "id": "id:ve-custom-mx3bmnnr-49jo2",
+      "target": "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0",
+      "where": "inside"
     }
   ],
   "hidden": {},
@@ -377,16 +373,46 @@ published.configs["zz-v5-editor-config-hashgarden-demo-list-desktop-3"]={
   "additions": [],
   "tooltips": {},
   "aliases": {
-    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0": "Группа · Валюты"
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0": "Группа · Валюты",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:1": "Блок · Возможность 1",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:2": "Блок · Возможность 2",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:3": "Блок · Возможность 3"
   },
   "formats": {},
   "removed": {},
-  "deleted": {},
+  "deleted": {
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:0/span.coin-icon:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:0/span.coin-icon:0/img.currency-art:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:0/span:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:1": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:1/span.coin-icon:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:1/span.coin-icon:0/img.currency-art:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:1/span:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:2": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:2/span.coin-icon:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:2/span.coin-icon:0/img.currency-art:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:2/span:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:3": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:3/span.coin-icon:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:3/span.coin-icon:0/img.currency-art:0": true,
+    "id:ve-card/div.row-bottom:0/div.currency-groups:0/section.currency-group:0/div.currency-row:0/span.currency-item:3/span:0": true,
+    "id:row-description-hashgarden-demo/span:0": true,
+    "id:row-description-hashgarden-demo/button.read-toggle:0": true,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/h3:0": true
+  },
   "treeCollapsed": [],
   "customVisible": {
     "mx3bmnnr-49jo2": true
   },
-  "collectionMembers": {},
+  "collectionMembers": {
+    "features": [
+      0,
+      2,
+      3
+    ]
+  },
   "descriptionLines": null,
   "appearanceOverrides": {},
   "templateView": "list",
@@ -681,6 +707,41 @@ published.configs["zz-v5-editor-config-hashgarden-demo-list-desktop-3"]={
     "id:row-description-hashgarden-demo": null,
     "id:row-description-hashgarden-demo/span:0": "field_short",
     "id:row-description-hashgarden-demo/button.read-toggle:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/h3:0": "field_detailCopy_copy4",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0": "features",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:0": "feature_0",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:0/span.benefit-art:0": "feature_0_icon",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:0/span.benefit-art:0/svg:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:0/span.benefit-art:0/svg:0/path:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:0/span.benefit-art:0/svg:0/path:1": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:0/b:0": "field_features_0_1",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:0/small:0": "field_features_0_2",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:1": "feature_1",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:1/span.benefit-art:0": "feature_1_icon",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:1/span.benefit-art:0/svg:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:1/span.benefit-art:0/svg:0/rect:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:1/span.benefit-art:0/svg:0/rect:1": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:1/span.benefit-art:0/svg:0/path:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:1/span.benefit-art:0/svg:0/path:1": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:1/b:0": "field_features_1_1",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:1/small:0": "field_features_1_2",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:2": "feature_2",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:2/span.benefit-art:0": "feature_2_icon",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:2/span.benefit-art:0/svg:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:2/span.benefit-art:0/svg:0/circle:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:2/span.benefit-art:0/svg:0/path:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:2/span.benefit-art:0/svg:0/circle:1": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:2/b:0": "field_features_2_1",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:2/small:0": "field_features_2_2",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:3": "feature_3",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:3/span.benefit-art:0": "feature_3_icon",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:3/span.benefit-art:0/svg:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:3/span.benefit-art:0/svg:0/rect:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:3/span.benefit-art:0/svg:0/rect:1": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:3/span.benefit-art:0/svg:0/path:0": null,
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:3/b:0": "field_features_3_1",
+    "id:ve-card/div.row-bottom:0/section.hashgarden-list-features:0/div.feature-grid:0/button.feature-tile:3/small:0": "field_features_3_2",
     "id:ve-card/div.row-bottom:0/div.currency-groups:0": null,
     "id:ve-card/div.row-bottom:0/div.project-cta:0": "actions",
     "id:ve-card/div.row-bottom:0/div.project-cta:0/button.detail-link:0": "detail_action",
@@ -720,7 +781,7 @@ published.sharedData["hashgarden-demo"]={
         "action": "url"
       }
     ],
-    "custom.0.text": "Монеты которые можно зарабатывать и выводить"
+    "custom.0.text": "Чем можно заниматься"
   }
 };
 const clone=v=>JSON.parse(JSON.stringify(v));
