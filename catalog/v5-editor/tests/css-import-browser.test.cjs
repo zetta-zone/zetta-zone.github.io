@@ -1,0 +1,31 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../../..');
+const server=http.createServer((req,res)=>{try{let f=path.join(root,decodeURI(req.url.split('?')[0]));if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(f))}catch{res.statusCode=404;res.end()}});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});try{
+const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());const base=`http://127.0.0.1:${server.address().port}/catalog/v5-editor/`;
+const ready=async()=>{await page.waitForSelector('#ve-css-import');await page.locator('[data-pane-tab=design]').click();await page.locator('#ve-css-import').evaluate(n=>n.open=true)};
+await page.goto(base+'editor.html?project=hashgarden-demo&view=detail&device=desktop');await ready();
+const frame=()=>page.frames().find(f=>f.url().includes('ve-preview'));
+const security=await frame().evaluate(()=>{const api=V5CssImport;const result=api.parse('.foreign { color: rgb(1, 2, 3); background-image: url(https://evil.test/a); position:fixed; border-radius:12px; --bad:4; }');let rejected=0;for(const x of ['@import "https://evil.test/a";','.a {color:red}.b {color:blue}','color: var(--foreign);','color: \\72 ed;','<style>body{color:red}</style>'])try{api.parse(x)}catch{rejected++}return {result,rejected}});
+assert.equal(security.rejected,5);assert.equal(security.result.styles.color,'rgb(1, 2, 3)');assert.equal(security.result.styles['border-top-left-radius'],'12px');assert.equal(security.result.styles['background-image'],undefined);
+const key='zz-v5-editor-config-hashgarden-demo-detail-desktop-3';
+await page.locator('#ve-css-source').fill('.foreign {color: rgb(1, 2, 3); background-image:linear-gradient(90deg, #123456, #abcdef);border-radius:12px;box-shadow:0 2px 6px #000;}');
+await page.getByRole('button',{name:'Предпросмотр CSS',exact:true}).click();
+assert.equal(await page.evaluate(()=>localStorage.getItem('zz-v5-editor-config-hashgarden-demo-detail-desktop-3')),null);
+await page.getByRole('button',{name:'Отменить предпросмотр',exact:true}).click();assert.ok(await page.getByRole('button',{name:'Применить к выбранному элементу',exact:true}).isDisabled());
+await page.getByRole('button',{name:'Предпросмотр CSS',exact:true}).click();await page.getByLabel('Название сохранённого стиля',{exact:true}).fill('Игровой стиль');await page.getByRole('button',{name:'Сохранить стиль в библиотеку',exact:true}).click();
+await page.getByRole('button',{name:'Применить к выбранному элементу',exact:true}).click();
+await page.locator('[data-action=save]').click();await page.waitForFunction(()=>document.querySelector('#ve-status').textContent.includes('Все изменения сохранены'));
+const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert.equal(Object.keys(saved.importedCss).length,1);assert.equal(saved.styleLibrary.length,1);
+await page.evaluate(()=>document.querySelector('[data-action=undo]').click());assert.deepEqual(await page.evaluate(k=>{V5EditorHost.capture();return V5EditorHost.getDraft(k).state.importedCss||{}},key),{});await page.evaluate(()=>document.querySelector('[data-action=redo]').click());assert.deepEqual(await page.evaluate(k=>{V5EditorHost.capture();return V5EditorHost.getDraft(k).state.importedCss},key),saved.importedCss);
+await page.evaluate(s=>localStorage.setItem('zz-v5-editor-pc-2',JSON.stringify(s)),saved);await page.reload();await ready();
+const download=async()=>{const event=page.waitForEvent('download');await page.evaluate(()=>document.querySelector('[data-action=export]').click());return JSON.parse(fs.readFileSync(await (await event).path(),'utf8'))};
+const exported=await download();assert.equal(Object.keys(exported.configs).length,13);assert.deepEqual(exported.configs[key].importedCss,saved.importedCss);
+await page.evaluate(()=>{localStorage.clear();sessionStorage.clear()});await page.reload();await ready();
+await page.locator('#ve-import').setInputFiles({name:'full.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(exported))});
+await page.waitForFunction(()=>document.querySelector('#ve-status').textContent.includes('импортированы в черновик'));
+await page.locator('[data-action=save]').click();await page.waitForFunction(()=>document.querySelector('#ve-status').textContent.includes('Все изменения сохранены'));
+await page.reload();await ready();const restored=await download();assert.deepEqual(restored.configs,exported.configs);assert.deepEqual(restored.legacy,exported.legacy);assert.deepEqual(restored.sharedData,exported.sharedData);assert.deepEqual(restored.projectThemes,exported.projectThemes);assert.deepEqual(restored.ratings,exported.ratings);
+for(const device of ['tablet','phone']){await page.setViewportSize({width:device==='phone'?390:768,height:900});await page.evaluate(d=>V5EditorHost.switchContext('detail',d),device);await page.waitForSelector('#ve-css-import');const open=page.locator('#host-panel-open');if(await open.isVisible())await open.click();await ready();await page.locator('#ve-css-source').fill('color: #123456; border-radius: 8px;');await page.getByRole('button',{name:'Предпросмотр CSS',exact:true}).click();await page.getByRole('button',{name:'Отменить предпросмотр',exact:true}).click();assert.ok(await page.getByRole('button',{name:'Применить к выбранному элементу',exact:true}).isDisabled())}
+assert.deepEqual(errors,[]);console.log('PASS CSS sanitizing, preview/cancel, library, apply/undo/redo, save/reload/export/import/reload, all 13 configs and device switches');
+}finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});
