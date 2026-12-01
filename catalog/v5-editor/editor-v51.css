@@ -543,7 +543,7 @@ body.ve-host .v51-structure-column .v51-persistent-tree>button{min-height:28px;p
 
 /* Equal card proportions: device differences belong to the catalogue grid,
    while fitCardLayouts scales the original authored layout to each grid cell. */
-#results.list>.project-row[data-project="hashgarden-demo"]{padding:7px 10px;gap:3px;box-sizing:border-box;aspect-ratio:470/170.515625;justify-content:space-between}
+#results.list>.project-row[data-project="hashgarden-demo"]{padding:7px 10px;gap:3px;box-sizing:border-box;aspect-ratio:auto;justify-content:space-between}
 #results.list>.project-row[data-project="hashgarden-demo"]>.project-main{gap:10px;flex-wrap:nowrap;align-items:center}
 #results.list>.project-row[data-project="hashgarden-demo"] .project-copy{flex:1 1 160px;min-width:0}
 #results.list>.project-row[data-project="hashgarden-demo"] .project-title{font-size:14px}
@@ -559,3 +559,7 @@ body.ve-host .v51-structure-column .v51-persistent-tree>button{min-height:28px;p
 #results.list>.project-row[data-project="hashgarden-demo"] .project-cta>button{font-size:10px;min-height:30px;height:30px;padding:4px 7px;line-height:1.2}
 #results.list>.project-row[data-project="hashgarden-demo"] .preview-description{font-size:11px;line-height:1.45}
 @media(min-width:1700px){body.lab-catalog:has(#results.list)>.shell{max-width:1920px}}
+
+/* A narrow inspector keeps every direction and scale button reachable. */
+body.ve-host.ve-compact-menu #host-side.ve-tight .ve-panel .ve-move-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+body.ve-host.ve-compact-menu #host-side.ve-tight .ve-panel .ve-move-panel>.ve-touch-scale{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;justify-content:center;align-items:center}

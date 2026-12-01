@@ -3,9 +3,9 @@
 const body=document.body,side=document.querySelector('#host-side'),layout=document.querySelector('.ve-host-layout');
 const portrait=matchMedia('(orientation:portrait)'),touch=matchMedia('(pointer:coarse)');
 const hasTouch=()=>touch.matches||navigator.maxTouchPoints>0;
-const phone=()=>hasTouch()&&Math.min(screen.width,screen.height)<600;
+const phone=()=>innerWidth<600||(hasTouch()&&Math.min(screen.width,screen.height)<600);
 const tablet=()=>hasTouch()&&!phone()&&innerWidth>=700;
-const bottom=()=>hasTouch()&&portrait.matches&&!tablet();
+const bottom=()=>portrait.matches&&(phone()||(hasTouch()&&!tablet()));
 const storage='zz-v5-editor-panel-v1';let state={hidden:false,height:.25,width:.26,expanded:false,compactControls:true};
 try{const saved=localStorage.getItem(storage);if(saved)Object.assign(state,JSON.parse(saved));}catch{}
 state.height=Math.min(.85,Math.max(.2,Number(state.height)||.25));state.width=Math.min(.58,Math.max(.15,Number(state.width)||.26));
@@ -29,7 +29,7 @@ if(zoomLabel){zoomLabel.classList.add('ve-panel-zoom');bar.append(zoomLabel)}
 
 function button(text,label,action,parent=bar){const b=document.createElement('button');b.type='button';b.textContent=text;b.title=label;b.setAttribute('aria-label',label);b.onclick=action;parent.append(b);return b}
 const settings=button('Вид / масштаб','Показать или скрыть выбор вида, устройства и масштаба',()=>{
- if(phone()&&phoneMenu){
+ if(phoneMenu){
   phoneSettingsOpen=!phoneSettingsOpen;
   apply();
   if(phoneSettingsOpen)phoneMenu.inspector.scrollTo(0,0);
@@ -53,8 +53,9 @@ const splitter=document.createElement('div');splitter.className='ve-panel-divide
 function minWidth(){return Math.min(.55,Math.max(.15,245/Math.max(1,layout.clientWidth)))}
 function persist(){try{localStorage.setItem(storage,JSON.stringify(state))}catch{}}
 function apply(){
- const isPhone=phone(),isTablet=tablet(),vertical=bottom(),showSettings=isPhone&&!!phoneMenu&&phoneSettingsOpen&&!phoneMenuCollapsed&&!state.hidden;
+ const isPhone=phone(),isTablet=tablet(),vertical=bottom(),showSettings=!!phoneMenu&&phoneSettingsOpen&&!phoneMenuCollapsed&&!state.hidden;
  body.classList.toggle('ve-phone',isPhone);
+ body.classList.toggle('ve-compact-menu',!!phoneMenu);
  body.classList.toggle('ve-tablet',isTablet);
  if(isTablet)state.width=Math.min(.38,Math.max(minWidth(),state.width));
  body.classList.toggle('ve-panel-hidden',!!state.hidden);
@@ -73,21 +74,21 @@ function apply(){
    commands.scrollLeft=phoneToolbarScroll[0];
    views.scrollLeft=phoneToolbarScroll[1];
   }
-  toggle.textContent=phoneMenuCollapsed?'Меню ▾':'▴';
+  toggle.textContent=phoneMenuCollapsed?'Меню ▾':'Меню ▴';
   toggle.setAttribute('aria-label',phoneMenuCollapsed?'Раскрыть меню':'Свернуть меню');
   toggle.setAttribute('aria-expanded',String(!phoneMenuCollapsed));
   pin.setAttribute('aria-pressed',String(!!state.phoneMenuPinned));
   updatePhoneDock();
  }
- if(isPhone&&phoneMenu){
+ if(phoneMenu){
   settings.textContent='⚙';
   settings.setAttribute('aria-controls',phoneSettings.id);
  }else{
   settings.textContent='Вид / масштаб';
   settings.removeAttribute('aria-controls');
  }
- settings.setAttribute('aria-label',showSettings?'Закрыть настройки редактора':isPhone&&phoneMenu?'Настройки редактора':'Вид и масштаб карточки');
- settings.setAttribute('aria-expanded',String(isPhone&&phoneMenu?showSettings:!state.compactControls));
+ settings.setAttribute('aria-label',showSettings?'Закрыть настройки редактора':phoneMenu?'Настройки редактора':'Вид и масштаб карточки');
+ settings.setAttribute('aria-expanded',String(phoneMenu?showSettings:!state.compactControls));
  side.inert=!!state.hidden;
  side.setAttribute('aria-hidden',String(!!state.hidden));
  open.hidden=!state.hidden;
@@ -182,7 +183,7 @@ function mount(){
  if(!side.contains(bar))side.prepend(bar);
  if(!side.contains(splitter))side.append(splitter);
  const panel=side.querySelector('.ve-panel');
- if(phone()&&panel)mountPhoneToolbar(panel);
+ if(panel)mountPhoneToolbar(panel);
  apply();
  if(phoneMenu&&!phoneMenuCollapsed){
   phoneMenu.commands.scrollLeft=phoneToolbarScroll[0];
@@ -190,7 +191,7 @@ function mount(){
  }
 }
 function startEditing(){
- if(!phoneMenu||!phone())return;
+ if(!phoneMenu)return;
  const collapse=!state.phoneMenuPinned&&!phoneMenuCollapsed;
  if(!collapse&&!phoneSettingsOpen)return;
  if(collapse){

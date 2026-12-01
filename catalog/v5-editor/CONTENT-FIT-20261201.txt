@@ -1,0 +1,46 @@
+V5 Editor release — 2026-12-01
+
+Source of truth: zetta-v5-editor-9-configurations (11).json.
+Despite its historical filename, this workspace contains 13 configurations.
+The original export was backed up unchanged before source edits.
+All 13 published configurations and the complete sharedData match that export.
+No browser-storage defaults are written; existing browser edits retain priority.
+
+Reproduction with export (11) and the original editor-support.js/editor-v51.css:
+desktop and tablet: width 470, height 170.515625, clientHeight 169,
+scrollHeight 176, overflow auto — vertical scrolling reproduced.
+phone: width 355, height 140, clientHeight/scrollHeight 183, no scrolling.
+The forced aspect ratio constrained the card below its natural content height;
+overflow:auto enabled scrolling. The saved separator and enlarged logo are kept.
+
+Fix: measure the authored composition at its reference width without forced
+aspect-ratio or a scrollbar, then fit proportionally by available width and
+maximum height. Keep the saved dimensions and all child settings unchanged.
+The former proportion remains a preferred minimum, rather than a fixed height.
+
+Browser verification in Chrome:
+- desktop/tablet: width 470, height 177.890625; clientHeight=scrollHeight=176.
+- phone: width 355, height 140; clientHeight=scrollHeight=183 (zoomed CSS units).
+- no visible buttons, headings or logo extend below the card boundary.
+- all device size controls retain 380 / 470 / 140 / 280 after collapse/reopen.
+- compact menu, pin, settings, tabs, view/device changes, hide/restore checked.
+- Save reports success; reloaded preview retains the user composition.
+- editor viewport widths 1440, 768 and 390 checked; phone uses a bottom panel.
+- narrow tablet inspector: clientWidth=scrollWidth=229; page width=viewport=768.
+- no captured browser console errors during final command checks.
+- control JSON exported through the editor after switching devices exactly
+  equals export (11), including all top-level fields, not just HashGarden.
+
+The shared compact toolbar reuses the phone controls and inspector. Card sizes
+use a native details/summary disclosure like the other design sections.
+Capture no longer silently copies a HashGarden list draft into other devices;
+explicit Apply-to remains available.
+
+Automated validation: 23 tests passed in architecture.test.cjs,
+hashgarden-list.test.cjs, preview-height.test.cjs, separator-flow.test.cjs,
+workspace-preservation.test.cjs. Includes read-only defaults, export hashes,
+independent device drafts, transaction rollback and preservation of backups.
+JavaScript syntax checks and patch whitespace check passed.
+
+Limit: device sizes were tested in Chrome preview/viewport modes, not on
+physical iOS or Android hardware.

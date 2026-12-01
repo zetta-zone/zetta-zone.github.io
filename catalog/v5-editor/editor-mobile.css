@@ -150,15 +150,15 @@
 
 
 /* Phone menus and the scrolling inspector use separate space. */
-body.ve-host.ve-phone #host-side:has(.ve-phone-toolbar)>.ve-panel-controls{display:none!important}
-body.ve-host.ve-phone #host-side>.ve-panel:has(.ve-phone-toolbar){
+body.ve-host.ve-compact-menu #host-side:has(.ve-phone-toolbar)>.ve-panel-controls{display:none!important}
+body.ve-host.ve-compact-menu #host-side>.ve-panel:has(.ve-phone-toolbar){
  display:flex;flex-direction:column;padding:0;overflow:hidden;touch-action:auto
 }
 .ve-phone-inspector{
  flex:1;min-height:0;padding:0 6px 8px;overflow:auto;overscroll-behavior:contain;
  scroll-padding-block:4px
 }
-body.ve-host.ve-phone #host-side .ve-sticky-head{position:static;display:block}
+body.ve-host.ve-compact-menu #host-side .ve-sticky-head{position:static;display:block}
 .ve-phone-toolbar{
  flex:none;padding:3px 6px;background:#102334;border-bottom:1px solid #40617a
 }
@@ -170,34 +170,34 @@ body.ve-host.ve-phone #host-side .ve-sticky-head{position:static;display:block}
  flex:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin
 }
 .ve-phone-toolbar [hidden],#ve-phone-view-settings[hidden]{display:none!important}
-body.ve-host.ve-phone #host-side .ve-phone-toolbar button{
+body.ve-host.ve-compact-menu #host-side .ve-phone-toolbar button{
  flex:none;min-width:40px;min-height:40px;padding:3px 7px;font-size:12px;white-space:nowrap
 }
-body.ve-host.ve-phone #host-side .ve-phone-toolbar [data-action=save]{font-weight:700}
-body.ve-host.ve-phone #host-side .ve-phone-toolbar [aria-pressed=true],
-body.ve-host.ve-phone #host-side .ve-phone-toolbar .ve-panel-settings[aria-expanded=true]{
+body.ve-host.ve-compact-menu #host-side .ve-phone-toolbar [data-action=save]{font-weight:700}
+body.ve-host.ve-compact-menu #host-side .ve-phone-toolbar [aria-pressed=true],
+body.ve-host.ve-compact-menu #host-side .ve-phone-toolbar .ve-panel-settings[aria-expanded=true]{
  background:#5fd6c1;color:#102334
 }
-body.ve-host.ve-phone #host-side .ve-phone-toolbar :is(.ve-panel-settings,[data-touch-help],[data-structure-help]){
+body.ve-host.ve-compact-menu #host-side .ve-phone-toolbar :is(.ve-panel-settings,[data-touch-help],[data-structure-help]){
  font-size:17px
 }
-body.ve-host.ve-phone #host-side .ve-phone-toolbar :is([data-action=undo],[data-action=redo]){
+body.ve-host.ve-compact-menu #host-side .ve-phone-toolbar :is([data-action=undo],[data-action=redo]){
  font-size:0
 }
 .ve-phone-toolbar [data-action=undo]::after{content:'↶';font-size:20px}
 .ve-phone-toolbar [data-action=redo]::after{content:'↷';font-size:20px}
-body.ve-host.ve-phone #host-side .ve-phone-toolbar .ve-panel-context{
+body.ve-host.ve-compact-menu #host-side .ve-phone-toolbar .ve-panel-context{
  flex:none;flex-direction:row;align-items:center;gap:3px;margin:0;
  font-size:0;white-space:nowrap
 }
-body.ve-host.ve-phone #host-side .ve-phone-toolbar select{
+body.ve-host.ve-compact-menu #host-side .ve-phone-toolbar select{
  width:auto;min-height:40px;padding:3px;font-size:16px
 }
-body.ve-host.ve-phone #host-side .ve-phone-toolbar .ve-panel-zoom{
+body.ve-host.ve-compact-menu #host-side .ve-phone-toolbar .ve-panel-zoom{
  display:flex!important;flex:0 0 162px;flex-direction:row;align-items:center;gap:5px;margin:0;font-size:0
 }
 .ve-phone-toolbar .ve-panel-zoom::before{content:'Масштаб';font-size:11px}
-body.ve-host.ve-phone #host-side .ve-phone-toolbar .ve-panel-zoom input{
+body.ve-host.ve-compact-menu #host-side .ve-phone-toolbar .ve-panel-zoom input{
  flex:1;min-width:60px;min-height:40px;touch-action:none
 }
 .ve-phone-toolbar .ve-panel-zoom output{flex:none;font-size:11px}
@@ -211,15 +211,15 @@ body.ve-host.ve-phone:not(.ve-panel-bottom) .ve-host-layout>#host-side{
 body.ve-host.ve-phone.ve-panel-hidden>.ve-host-top{padding-right:max(8px,env(safe-area-inset-right))}
 body.ve-host.ve-phone #host-panel-open{position:static;width:auto;min-width:0;padding:0 12px;font-size:14px;margin-left:auto}
 body.ve-host.ve-phone #host-panel-open::before{content:none}
-body.ve-host.ve-phone.ve-phone-view-open #host-side .ve-phone-inspector>:not(#ve-phone-view-settings,.ve-data-dialog){display:none!important}
+body.ve-host.ve-compact-menu.ve-phone-view-open #host-side .ve-phone-inspector>:not(#ve-phone-view-settings,.ve-data-dialog){display:none!important}
 #ve-phone-view-settings{
  display:grid;gap:5px;padding:5px 0;
  grid-template-columns:repeat(auto-fit,minmax(min(100px,100%),1fr))
 }
-body.ve-host.ve-phone #host-side #ve-phone-view-settings :is(button,a){
+body.ve-host.ve-compact-menu #host-side #ve-phone-view-settings :is(button,a){
  min-width:0;min-height:40px;padding:4px;font-size:12px;line-height:1.2
 }
-body.ve-host.ve-phone #host-side #ve-phone-view-settings .ve-panel-expand{display:none}
+body.ve-host.ve-compact-menu #host-side #ve-phone-view-settings .ve-panel-expand{display:none}
 body.ve-host.ve-phone.ve-panel-bottom #host-side #ve-phone-view-settings .ve-panel-expand{display:block}
 .ve-phone-inspector #ve-phone-view-settings>button[hidden]{display:none}
 .ve-phone-inspector #ve-phone-view-settings>a{
@@ -323,3 +323,10 @@ body.ve-host.ve-phone #host-side .ve-phone-geometry button:active:not(:disabled)
 body.ve-host.ve-phone #host-side .ve-phone-geometry-top input[type=number]{appearance:textfield}
 .ve-phone-geometry-top input[type=number]::-webkit-inner-spin-button,
 .ve-phone-geometry-top input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+
+/* Shared compact toolbar: one scrollable inspector on every screen. */
+body.ve-host.ve-compact-menu #host-side>.ve-panel:has(.ve-phone-toolbar){height:100%;min-height:0;padding:0;overflow:hidden}
+body.ve-host.ve-compact-menu #host-side .ve-sticky-head{position:static}
+body.ve-host.ve-compact-menu #host-side .ve-panel-head{display:none}
+body.ve-host.ve-compact-menu #host-side .ve-phone-inspector{min-width:0;scrollbar-gutter:stable}
+body.ve-host.ve-compact-menu #host-side .ve-phone-primary>button:last-child{font-size:12px;min-width:58px}

@@ -45,7 +45,22 @@ for(const root of [...cards,...document.querySelectorAll('.dossier')]){const lim
 for(const key of ['minWidth','maxWidth','minHeight','maxHeight']){const value=limits[key];if(typeof value!=='number')continue;const css=cssName(key);if(key.endsWith('Width'))set(css,key==='maxWidth'&&value===0?'100%':'min(100%, '+value+'px)');else set(css,key==='maxHeight'&&value===0?'none':value+'px')}
 if(typeof limits.maxWidth==='number'&&limits.maxWidth>0)set('width','100%');
 if(['minHeight','maxHeight'].some(k=>typeof limits[k]==='number')){set('height','auto');root.querySelector('.card-body')?.style.setProperty('height','auto','important');if(limits.maxHeight>0)set('overflow','auto')}
-if(root.parentElement===results&&root.matches('.project-row[data-project="hashgarden-demo"]')){const gap=parseFloat(getComputedStyle(results).columnGap)||0,available=(results.clientWidth-gap*(listColumns-1))/listColumns,reference=typeof limits.maxWidth==='number'&&limits.maxWidth>0?limits.maxWidth:470;const scale=Math.min(1,available/reference)*(typeof limits.zoom==='number'?limits.zoom:1);set('zoom',String(scale));if(typeof limits.minHeight==='number'&&scale>0)set('min-height',limits.minHeight/scale+'px');}
+if(root.parentElement===results&&root.matches('.project-row[data-project="hashgarden-demo"]')){
+// Measure the complete authored composition, without the old forced aspect height
+// or a scrollbar stealing width. Only presentation changes; saved limits stay intact.
+const gap=parseFloat(getComputedStyle(results).columnGap)||0,available=(results.clientWidth-gap*(listColumns-1))/listColumns;
+const reference=limits.maxWidth>0?limits.maxWidth:470;
+set('zoom','1');set('width',reference+'px');set('max-width',reference+'px');set('min-width','0');
+set('aspect-ratio','auto');set('height','auto');set('max-height','none');set('overflow','visible');
+set('min-height',Math.max(limits.minHeight||0,reference*170.515625/470)+'px');
+const naturalHeight=Math.max(root.offsetHeight,root.scrollHeight+root.offsetHeight-root.clientHeight);
+const widthScale=Math.min(1,available/reference)*(typeof limits.zoom==='number'&&limits.zoom>0?limits.zoom:1);
+const scale=Math.max(.01,Math.min(widthScale,limits.maxHeight>0?limits.maxHeight/naturalHeight:widthScale));
+set('zoom',String(scale));
+set('min-height',Math.max((limits.minHeight||0)/scale,reference*170.515625/470)+'px');
+if(limits.maxHeight>0)set('max-height',Math.max(naturalHeight,limits.maxHeight/scale)+'px');
+}
+
 if(root.parentElement===results)minimum=Math.max(minimum,limits.minWidth>0?limits.minWidth:results.classList.contains('cards')?280:0);
 }
 if(results){results.style.setProperty('grid-template-columns',results.classList.contains('cards')&&minimum>0?'repeat(auto-fit,minmax(min(100%, '+minimum+'px),1fr))':'repeat('+listColumns+',minmax(0,1fr))','important');results.style.setProperty('align-items','start')}

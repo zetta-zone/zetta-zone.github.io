@@ -9,7 +9,7 @@ const input=document.createElement('input');input.type='checkbox';input.checked=
 toggle.append(input,document.createTextNode('Контуры родителей'));
 function mountToggle(){
  const panel=document.querySelector('#host-side .ve-panel');
- const target=panel?.querySelector(document.body.classList.contains('ve-phone')?'#ve-phone-view-settings':'.ve-sticky-head');
+ const target=panel?.querySelector(document.body.classList.contains('ve-compact-menu')?'#ve-phone-view-settings':'.ve-sticky-head');
  target?.append(toggle);
 }
 addEventListener('ve:panel-mounted',mountToggle);mountToggle();
