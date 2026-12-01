@@ -15,13 +15,17 @@ if((params.get('ve-view')||'detail')==='detail'&&['desktop','tablet'].includes(d
  const isTablet=params.has('ve-device')?device==='tablet':tabletScreen(window)||device==='tablet';
  if(isTablet){
   const actions=registration.parentElement;
+  const verification=hero.querySelector('.passport>.verification');
   function fitPortraitTablet(){
    const portrait=portraitTablet.matches;
    hero.classList.toggle('subterra-tablet-portrait',portrait);
    hero.style.setProperty('--subterra-actions-height',portrait?actions.offsetHeight+'px':'0px');
+   const height=portrait&&verification?.getBoundingClientRect().height;
+   if(height)hero.style.setProperty('--subterra-info-control-height',height+'px');
   }
   const actionSize=new ResizeObserver(fitPortraitTablet);
   actionSize.observe(actions);
+  if(verification)actionSize.observe(verification);
   portraitTablet.addEventListener('change',fitPortraitTablet);
   addEventListener('v5:editor-apply',fitPortraitTablet);
   fitPortraitTablet();

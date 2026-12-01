@@ -234,5 +234,6 @@ body:not(.section-mode) #hero.subterra-tablet-portrait>.passport>.primary-action
  --subterra-compare-width:clamp(72px,calc((100cqi - var(--subterra-column-gap)) * (1 - var(--subterra-gallery-share)) * .2),106px);
 }
 .dossier #hero.subterra-tablet-portrait .passport>.quick-facts:not([hidden]) + .primary-actions:has(>.subterra-hero-registration:not([hidden]))>.compare-button{
- bottom:calc(100% + 25px);
+ block-size:var(--subterra-info-control-height,44px);
+ bottom:calc(100% + 25px + (44px - var(--subterra-info-control-height,44px)) / 2);
 }
