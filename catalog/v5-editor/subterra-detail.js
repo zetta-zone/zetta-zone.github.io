@@ -1,6 +1,44 @@
 /* Subterra editorial sections. Other projects use the retained detail renderer. */
 (()=>{'use strict';const p=window.DEMO_PROJECT;if(p?.id!=='hashgarden-test-02'||!p.subterraContent)return;const root=document.querySelector('.dossier'),c=p.subterraContent,E=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 root.classList.add('subterra-details');
+const params=new URLSearchParams(location.search);
+const device=params.get('ve-device')||V5EditorSupport.device();
+if((params.get('ve-view')||'detail')==='detail'&&['desktop','tablet'].includes(device)){
+ const hero=document.querySelector('#hero');
+ const registration=hero.querySelector('.passport .primary-actions .registration');
+ hero.classList.add('subterra-hero-wide');
+ registration.classList.add('subterra-hero-registration');
+ // Keep the original button and arrow so existing editor paths still resolve.
+ const label=document.createElement('span');
+ label.className='subterra-hero-registration-copy';
+ label.innerHTML='<b>Бесплатный Медный майнер в первый день</b><small>Выполните четыре быстрых задания — и он ваш, уже майнит для вас</small>';
+ const miner=document.createElement('img');
+ miner.className='subterra-hero-miner';
+ miner.src='assets/subterra/copper-miner.svg';
+ miner.alt='';
+ miner.width=44;
+ miner.height=44;
+ for(const node of [...registration.childNodes])if(node.nodeType===Node.TEXT_NODE)node.remove();
+ registration.prepend(miner,label);
+ registration.lastElementChild?.setAttribute('aria-hidden','true');
+ addEventListener('load',()=>{
+  const existingAction=registration.onclick;
+  registration.onclick=event=>{
+   const current=V4GetProject(p.id);
+   const fields=V51Model.data()[p.id]?.fields||{};
+   // The existing referral predates the shared field and is in the published snapshot.
+   const config=V5PublishedWorkspace.config(V5EditorSupport.key('detail','desktop',p.id));
+   const previous=config?.legacySnapshot?.sharedData?.[p.id]?.fields?.registrationUrl;
+   const registrationUrl=Object.hasOwn(fields,'registrationUrl')?current.registrationUrl:previous||current.registrationUrl;
+   const url=V51Model.registrationTarget({registrationUrl,officialUrl:current.officialUrl});
+   if(!url)return existingAction?.call(registration,event);
+   event.preventDefault();
+   event.stopPropagation();
+   window.open(url,'_blank','noopener,noreferrer');
+  };
+ });
+}
+
 const field=(path,value,tag='p',cls='')=>'<'+tag+' class="'+cls+'" data-v51-field="subterraContent.'+path+'" data-preserve-content>'+E(value)+'</'+tag+'>';
 const image=(path,src,alt,cls='')=>'<img class="'+cls+'" src="'+E(src)+'" alt="'+E(alt)+'" data-v51-field="subterraContent.'+path+'" data-v51-attr="src" loading="lazy">';
 const cta=label=>'<button type="button" class="primary subterra-cta" data-subterra-cta>'+E(label)+' <span aria-hidden="true">→</span></button>';
