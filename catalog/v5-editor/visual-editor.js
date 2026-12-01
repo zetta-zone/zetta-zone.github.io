@@ -322,7 +322,7 @@ const treeTab=panel.querySelector('[data-pane-tab="blocks"]');treeTab.textConten
  renderField();if(state.transfer){status('Прежняя копия сохранена в резервном снимке. Для нового переноса используйте «Копировать геометрию».');}refresh();
  const essentials=el('details',undefined,'ve-essential-properties');essentials.append(el('summary','Основные свойства'));for(const k of ['fontSize','padding','gap','borderRadius']){const control=panel.querySelector('[data-style="'+k+'"]')?.closest('label');if(control)essentials.append(control)}design.insertBefore(essentials,design.querySelector('.ve-quick-colors').closest('details'));
  const tools=el('div',undefined,'ve-element-tools');tools.setAttribute('role','group');tools.setAttribute('aria-label','Действия с выбранным элементом');const revealControl=selector=>{showPane('blocks');const n=panel.querySelector(selector);n?.closest('details')?.setAttribute('open','');n?.scrollIntoView({block:'center'});n?.focus()};tools.append(button('＋ Добавить',()=>revealControl('#ve-library'),'Добавить блок из библиотеки компонентов'),button('⧉ Копия',()=>actions.duplicate(),'Дублировать выбранный элемент'),button('↕ Перенос',()=>revealControl('#ve-target'),'Выбрать место для перемещения элемента'),button('⌫ Удалить',()=>deleteNode(),'Удаляет узел и детей из дерева и карточки этого вида и устройства. До сохранения нажмите «Отменить»'));panel.querySelector('.ve-sticky-head').append(tools);
- if(host&&parent.document.body.classList.contains('ve-phone')){
+ if(host){
   document.body.classList.add('ve-phone-geometry-preview');
   function structureOrder(){
    const order=[];
