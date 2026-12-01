@@ -44,7 +44,7 @@
 #hero.subterra-hero-wide>.project-header>.overview-metrics>div{
  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
  gap:2px;min-width:0;padding:12px;border-radius:11px;
- background:#19150f;border:1px solid #252018;
+ background:#302418;border:1px solid #5b4429;text-align:center;
 }
 #hero.subterra-hero-wide>.project-header>.overview-metrics strong{
  font-size:clamp(23px,2.15vw,28px);font-weight:850;line-height:1.12;letter-spacing:-.02em;
@@ -62,7 +62,7 @@
 }
 #hero.subterra-hero-wide>.project-header>.overview-metrics>div>strong{grid-row:2;color:#fff4e5}
 .dossier[data-card-theme=light] #hero.subterra-hero-wide>.project-header>.overview-metrics>div{
- background:#fff3dd;border-color:#e4cba3;
+ background:#f8e4c2;border-color:#d6ae77;
 }
 .dossier[data-card-theme=light] #hero.subterra-hero-wide>.project-header>.overview-metrics>div>strong{color:#302214}
 .dossier[data-card-theme=light] #hero.subterra-hero-wide :is(.subterra-mine-indicator,.overview-metrics>div>span){color:#695743}
@@ -101,8 +101,15 @@
 .dossier[data-card-theme=light] #hero.subterra-hero-wide .unique>span:nth-child(2) .subterra-hero-highlight-icon{color:#885617}
 #hero.subterra-hero-wide .passport .ratings{gap:8px;margin-block:0 10px}
 #hero.subterra-hero-wide .passport .ratings>button{padding:7px 5px}
-#hero.subterra-hero-wide .passport .ratings .rating-emblem{scale:.5;line-height:1}
-#hero.subterra-hero-wide .passport .ratings strong{line-height:1.12}
+#hero.subterra-hero-wide .passport .ratings .rating-emblem{scale:none;font-size:21px;line-height:1}
+#hero.subterra-hero-wide .passport .ratings strong{font-size:30px;line-height:1.12}
+#hero.subterra-hero-wide .passport .ratings>button>span{font-size:12px}
+#hero.subterra-hero-wide .passport .ratings>button>small{font-size:11px}
+#hero.subterra-hero-wide .passport .ratings .score-strip{font-size:12px}
+#hero.subterra-hero-wide .gallery-caption h2{font-size:20px}
+#hero.subterra-hero-wide .gallery-caption p{font-size:15px}
+#hero.subterra-hero-wide .passport .quick-facts dd{font-size:15px;color:#54ed82}
+.dossier[data-card-theme=light] #hero.subterra-hero-wide .passport .quick-facts dd{color:#08752d}
 .dossier #hero.subterra-hero-wide .passport .verification{
  padding-block:6px;margin-block:0;background:#251c12;border-color:#785222;
 }
@@ -111,35 +118,58 @@
 #hero.subterra-hero-wide .passport .quick-facts{margin-block:7px 9px}
 #hero.subterra-hero-wide .passport .quick-facts>div{margin-block:2px;gap:8px}
 #hero.subterra-hero-wide .passport:has(>.quick-facts:not([hidden]) + .primary-actions > .compare-button:not([hidden])){
- --subterra-compare-width:clamp(88px,24%,132px);
+ --subterra-compare-width:clamp(72px,20%,106px);
 }
 #hero.subterra-hero-wide .passport:has(>.quick-facts:not([hidden]) + .primary-actions > .compare-button:not([hidden])) > .quick-facts{
  padding-inline-end:calc(var(--subterra-compare-width) + 10px);
- min-height:var(--subterra-registration-height,64px);
+ min-height:56px;
 }
 #hero.subterra-hero-wide .passport>.quick-facts:not([hidden]) + .primary-actions{
  position:relative;
 }
-#hero.subterra-hero-wide .passport>.quick-facts:not([hidden]) + .primary-actions>.compare-button{
- position:absolute;inset-inline-end:0;bottom:calc(100% + 9px);
- width:var(--subterra-compare-width,88px);height:var(--subterra-registration-height,64px);padding:4px 8px;
+.dossier #hero.subterra-hero-wide .passport>.quick-facts:not([hidden]) + .primary-actions>.compare-button{
+ position:absolute;inset-inline-end:0;bottom:calc(100% + 15px);
+ display:grid;place-items:center;width:var(--subterra-compare-width,72px);height:44px;
+ padding:4px 8px;font-size:0;background:#f7a928;color:#2d1b08;
+ border-color:#ffbf59;box-shadow:0 3px 0 #a96a13;
+}
+.dossier #hero.subterra-hero-wide .passport>.quick-facts:not([hidden]) + .primary-actions>.compare-button[aria-pressed=true]{
+ background:#ffd183;
+ box-shadow:inset 0 0 0 2px #8c4f10;
+}
+#hero.subterra-hero-wide .primary-actions>.compare-button::before{
+ content:"";width:31px;height:26px;background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 26'%3E%3Cpath d='M4 8h23m-6-5 6 5-6 5m7 5H5m6-5-6 5 6 5' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 .dossier #hero.subterra-hero-wide .passport .primary-actions .subterra-hero-registration{
  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
- gap:10px;flex:1 1 0%;min-width:0;max-width:100%;padding:9px 10px;text-align:left;white-space:normal;
- border:1px solid #b68749;background:#211a12;color:#fff0d6;box-shadow:none;
+ gap:12px;flex:1 1 0%;min-width:0;max-width:100%;min-height:84px;
+ padding:13px 14px;text-align:left;white-space:normal;
+ border:1px solid #d59a45;background:linear-gradient(110deg,#3b2711,#2c1e0f);
+ color:#fff1d9;box-shadow:0 3px 0 #1a1108,inset 0 1px 0 #f7a92835;
 }
 #hero .subterra-hero-registration-copy{display:grid;gap:3px;line-height:1.25;min-width:0}
-#hero .subterra-hero-registration-copy b{font-size:14px}
-#hero .subterra-hero-registration-copy small{color:#e2c99f;font-size:12px}
+#hero .subterra-hero-registration-copy b{font-size:16px}
+#hero .subterra-hero-registration-copy small{color:#f2d4a0;font-size:13px}
 #hero .subterra-hero-miner{object-fit:contain}
-#hero .subterra-hero-registration>span:last-child{color:#f3be62;font-size:18px}
+#hero .subterra-hero-registration>span:last-child{color:#ffc361;font-size:22px}
+.dossier.subterra-details:has(>#hero.subterra-hero-wide) .section-tabs>a{
+ font-size:15px;font-weight:700;color:var(--ink);
+}
+.dossier.subterra-details:has(>#hero.subterra-hero-wide) .section-tabs>a:is(.active,:hover){
+ color:var(--green);
+}
+.dossier.subterra-details:has(>#hero.subterra-hero-wide) .section-heading>h2{
+ font-size:clamp(26px,2.4vw,36px);font-weight:850;line-height:1.15;
+}
+.dossier.subterra-details:has(>#hero.subterra-hero-wide) .section-heading>.section-no{
+ color:var(--green);font-size:13px;
+}
 @media(min-width:701px) and (max-width:820px){
  #hero.subterra-hero-wide{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:16px}
  #hero.subterra-hero-wide .passport>h2{margin-block:5px 8px}
  #hero.subterra-hero-wide .passport .ratings{margin-block:0 6px;padding-block:0}
  #hero.subterra-hero-wide .passport .ratings>button{padding-block:5px}
- #hero.subterra-hero-wide .passport .ratings .rating-emblem{line-height:.7}
  #hero.subterra-hero-wide .passport .ratings strong{font-size:23px}
  #hero.subterra-hero-wide .passport .ratings .rating-graphic{line-height:1}
  #hero.subterra-hero-wide .passport .quick-facts{line-height:1.35}

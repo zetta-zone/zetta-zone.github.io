@@ -56,14 +56,6 @@ if((params.get('ve-view')||'detail')==='detail'&&['desktop','tablet'].includes(d
  for(const node of [...registration.childNodes])if(node.nodeType===Node.TEXT_NODE)node.remove();
  registration.prepend(miner,label);
  registration.lastElementChild?.setAttribute('aria-hidden','true');
- function syncActionHeight(){
-  const height=registration.offsetHeight;
-  if(height>0)hero.style.setProperty('--subterra-registration-height',height+'px');
- }
- const registrationSize=new ResizeObserver(syncActionHeight);
- registrationSize.observe(registration);
- addEventListener('v5:editor-apply',syncActionHeight);
-
  addEventListener('load',()=>{
   const existingAction=registration.onclick;
   registration.onclick=event=>{
