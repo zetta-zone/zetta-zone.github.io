@@ -33,7 +33,20 @@ function applyCatalogueTemplate(){const results=$('#results');if(!results?.class
  '.currency-row>.currency-item':{height:'22px'},
  '.card-actions':{'margin-top':'auto',gap:'7px'},
  '.card-actions>button':{height:'30px','min-height':'30px',padding:'4px 12px','font-size':'11px',flex:'0 1 138px'}
-};for(const card of results.querySelectorAll(':scope>.project-item'))for(const [selector,styles]of Object.entries(geometry))for(const node of card.querySelectorAll(selector))for(const [key,value]of Object.entries(styles))if(!window.V5EditorSupport?.ownsGeometry(node,key))node.style.setProperty(key,value,'important')}
+};const phonePreview=document.body.classList.contains('ve-phone-geometry-preview');
+const support=window.V5EditorSupport;
+for(const card of results.querySelectorAll(':scope>.project-item')){
+ for(const [selector,styles] of Object.entries(geometry)){
+  for(const node of card.querySelectorAll(selector)){
+   for(const [key,value] of Object.entries(styles)){
+    // The editor stores a translate as two offsets.
+    if(key==='translate'&&phonePreview&&(support?.ownsGeometry(node,'offsetX')||support?.ownsGeometry(node,'offsetY')))continue;
+    if(!support?.ownsGeometry(node,key))node.style.setProperty(key,value,'important');
+   }
+  }
+ }
+}
+}
 function equalizeCatalogueCards(){const set=(n,k,v)=>{if(typeof window==='undefined'||!window.V5EditorSupport?.ownsGeometry(n,k))n.style.setProperty(k,v,'important')};const results=$('#results');if(!results?.classList.contains('cards'))return;const cards=[...results.querySelectorAll(':scope>.project-item')].filter(card=>!['height','minHeight','maxHeight'].some(k=>typeof window!=='undefined'&&window.V5EditorSupport?.ownsGeometry(card,k)));if(!cards.length)return;for(const card of cards){set(card,'height','auto');set(card,'min-height','0');const body=card.querySelector('.card-body');if(body){set(body,'display','flex');set(body,'flex-direction','column');set(body,'gap','0');set(body,'height','auto')}const actions=card.querySelector('.card-actions');if(actions)set(actions,'margin-top','auto')}const height=Math.ceil(Math.max(470,...cards.map(card=>card.getBoundingClientRect().height)))+'px';for(const card of cards){set(card,'height',height);set(card,'min-height',height);card.querySelector('.card-body')?.style.setProperty('height','100%')}}
 function fitDescriptions(){applyCatalogueTemplate();for(const n of document.querySelectorAll('[data-project="hashgarden-test-02"] .feature-tile'))n.dataset.slogan=(n.querySelector('small')?.textContent||'').replace(/^Пример DEMO: /,'');document.querySelectorAll('.preview-description[data-full]').forEach(el=>{const span=el.querySelector('span'),button=el.querySelector('button'),full=el.dataset.full,open=expanded.has(el.id);if(!span||!button)return;span.textContent=full;button.textContent=open?'Свернуть':'Читать дальше';if(open||el.clientWidth===0)return;const measure=()=>{const range=document.createRange();range.selectNodeContents(span);const text=range.getBoundingClientRect();range.selectNodeContents(button);const action=range.getBoundingClientRect();return (Math.max(text.bottom,action.bottom)-Math.min(text.top,action.top))/(Number(el.closest?.('.project-row')?.style.zoom)||1)};const max=parseFloat(getComputedStyle(el).lineHeight)*+el.dataset.lines+1;if(measure()<=max)return;let lo=0,hi=full.length;while(lo<hi){const mid=Math.ceil((lo+hi)/2);span.textContent=full.slice(0,mid)+'…';if(measure()<=max)lo=mid;else hi=mid-1}let cut=full.slice(0,lo);if(cut.lastIndexOf(' ')>lo-18)cut=cut.slice(0,cut.lastIndexOf(' '));span.textContent=cut+'…'});equalizeCatalogueCards();typeof window!=='undefined'&&window.V5EditorSupport?.fitCardLayouts()}
 function features(p){const chosen=window.V51Model?V51Model.visibleItems(p,'features','cards'):(p.previewFeatures||['Мини-игры','Объединение','Экспедиции','Коллекции']).map(name=>p.features?.find(f=>f[1]===name)).filter(Boolean);return `<div class="feature-grid">${chosen.map((f,i)=>`<button class="feature-tile" data-benefit="${i}" aria-expanded="false" aria-label="${E(f[1])}: пояснение"><span class="benefit-art tone-${i}">${V5ProjectVisual.feature(p,p.features.indexOf(f))}</span><b>${E(f[1])}</b><small hidden>${p.demo?'Пример DEMO: ':''}${E(f[2])}</small></button>`).join('')}</div><div class="benefit-explanation" hidden role="status"></div>`}

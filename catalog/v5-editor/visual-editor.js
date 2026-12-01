@@ -323,6 +323,7 @@ const treeTab=panel.querySelector('[data-pane-tab="blocks"]');treeTab.textConten
  const essentials=el('details',undefined,'ve-essential-properties');essentials.append(el('summary','Основные свойства'));for(const k of ['fontSize','padding','gap','borderRadius']){const control=panel.querySelector('[data-style="'+k+'"]')?.closest('label');if(control)essentials.append(control)}design.insertBefore(essentials,design.querySelector('.ve-quick-colors').closest('details'));
  const tools=el('div',undefined,'ve-element-tools');tools.setAttribute('role','group');tools.setAttribute('aria-label','Действия с выбранным элементом');const revealControl=selector=>{showPane('blocks');const n=panel.querySelector(selector);n?.closest('details')?.setAttribute('open','');n?.scrollIntoView({block:'center'});n?.focus()};tools.append(button('＋ Добавить',()=>revealControl('#ve-library'),'Добавить блок из библиотеки компонентов'),button('⧉ Копия',()=>actions.duplicate(),'Дублировать выбранный элемент'),button('↕ Перенос',()=>revealControl('#ve-target'),'Выбрать место для перемещения элемента'),button('⌫ Удалить',()=>deleteNode(),'Удаляет узел и детей из дерева и карточки этого вида и устройства. До сохранения нажмите «Отменить»'));panel.querySelector('.ve-sticky-head').append(tools);
  if(host&&parent.document.body.classList.contains('ve-phone')){
+  document.body.classList.add('ve-phone-geometry-preview');
   function structureOrder(){
    const order=[];
    function visit(n){
@@ -350,6 +351,14 @@ function showPane(name){pane=name;
 function moveBy(dx,dy,delta){change(s=>{const st=s.styles[selected]||(s.styles[selected]={});
 st.offsetX=Math.max(-160,Math.min(160,(Number(st.offsetX)||0)+dx*delta));
 st.offsetY=Math.max(-160,Math.min(160,(Number(st.offsetY)||0)+dy*delta));},'nudge:'+selected,'Передвинут выбранный элемент')}
+function resetOffset(){
+ const id=selected;
+ change(s=>{
+  if(!s.styles[id])return;
+  delete s.styles[id].offsetX;
+  delete s.styles[id].offsetY;
+ },'position-reset:'+id,'Сброшено смещение');
+}
 function changeScale(dir){const current=Number(state.styles[selected]?.zoom)||Number.parseFloat(getComputedStyle(nodes.get(selected)).zoom)||1;
 const next=Math.max(.25,Math.min(3,Math.round((current+dir*.1)*100)/100));
 change(s=>{s.styles[selected]||={};s.styles[selected].zoom=next},'quick-zoom:'+selected,'Масштаб выбранного элемента')}
@@ -443,7 +452,7 @@ function buildPhoneGeometry(el,button,{structureOrder,canDelete,deleteNode}){
  const move=pad('Перемещение',[
   ['up','↑','Сдвинуть вверх',()=>moveBy(0,-1,delta())],
   ['left','←','Сдвинуть влево',()=>moveBy(-1,0,delta())],
-  ['center','⊙','Сбросить положение',()=>panel.querySelector('.ve-position-reset').click()],
+  ['center','⊙','Сбросить положение',resetOffset],
   ['right','→','Сдвинуть вправо',()=>moveBy(1,0,delta())],
   ['down','↓','Сдвинуть вниз',()=>moveBy(0,1,delta())]
  ]);
@@ -520,7 +529,7 @@ const quickPositionHelp=document.createElement('p');quickPositionHelp.textConten
 const quickPositionControls=document.createElement('div');quickPositionControls.className='ve-quick-position-controls';
 for(const k of ['width','height','zoom','offsetX','offsetY']){const l=controls.get(k);if(l){l.classList.add('ve-quick-position-field');quickPositionControls.append(l)}}
 const resetPosition=document.createElement('button');resetPosition.type='button';resetPosition.className='ve-position-reset';resetPosition.textContent='Сбросить X/Y';resetPosition.title='Вернуть выбранный элемент на исходное место, сохраняя размеры';
-resetPosition.onclick=()=>change(s=>{if(s.styles[selected]){delete s.styles[selected].offsetX;delete s.styles[selected].offsetY}},'position-reset:'+selected,'Сброшено смещение');
+resetPosition.onclick=resetOffset;
 const advancedSize=document.createElement('details');advancedSize.className='ve-advanced-size';
 const advancedSizeLabel=document.createElement('summary');advancedSizeLabel.textContent='Ширина и высота';
 const lockLabel=document.createElement('label');lockLabel.className='ve-aspect-lock';
