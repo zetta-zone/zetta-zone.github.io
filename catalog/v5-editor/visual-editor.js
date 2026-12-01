@@ -24,7 +24,7 @@ Object.assign(styleRules,{separatorEnabled:['Нижний разделитель
 const cssLabels={on:'Включён',off:'Выключен',solid:'Сплошная',dashed:'Штриховая',dotted:'Точечная',double:'Двойная',row:'По горизонтали',column:'По вертикали','row-reverse':'Горизонтально в обратном порядке','column-reverse':'Вертикально в обратном порядке',start:'В начале',center:'По центру',end:'В конце',stretch:'Растянуть','space-between':'Равномерно между краями','space-around':'С промежутками вокруг',block:'Обычный блок',flex:'Ряд / колонка',grid:'Сетка',wrap:'Переносить на новую строку',nowrap:'Без переноса',visible:'Показывать за границами',auto:'Прокрутка при необходимости','repeat(2,minmax(0,1fr))':'2 колонки','repeat(3,minmax(0,1fr))':'3 колонки','repeat(4,minmax(0,1fr))':'4 колонки'};
 const cssName=k=>k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
 function valid(s){if(!s||s.schema!==empty().schema||s.version!==2||s.template!==empty().template)throw Error('Несовместимая версия шаблона');if(JSON.stringify(M.persistable(s)).length>3000000)throw Error('Слишком большой файл');const out=empty();if(s.palette&&!['ocean','forest','light'].includes(s.palette))throw Error('Неверная палитра');out.palette=s.palette||'';for(const field of ['styles','hidden','content'])if(!s[field]||typeof s[field]!=='object'||Array.isArray(s[field]))throw Error('Неверное поле '+field);
-const validId=id=>typeof id==='string'&&id.length<2000&&id.startsWith('id:');for(const [id,styles]of Object.entries(s.styles)){if(!validId(id))throw Error('Неверный идентификатор');out.styles[id]={};for(const [k,v]of Object.entries(styles)){if(!styleRules[k])throw Error('Неизвестное свойство');const rule=styleRules[k];if(rule[1]==='number'){if(!(['width','height','minWidth','maxWidth','minHeight','maxHeight'].includes(k)&&typeof v==='string'&&/^(auto|fit-content|\d{1,3}%)$/.test(v))&&(!Number.isFinite(v)||v<rule[2]||v>rule[3]))throw Error('Размер вне диапазона')}else if(rule[1]==='image'){if(typeof v!=='string'||(v&&!safeSource(v)))throw Error('Неверный адрес фонового изображения')}else if(rule[1]==='color'){if(!/^#[0-9a-f]{6}$/i.test(v))throw Error('Неверный цвет')}else if(!rule[2].includes(v))throw Error('Неверное расположение');out.styles[id][k]=v}}
+const validId=id=>typeof id==='string'&&id.length<2000&&id.startsWith('id:');for(const [id,styles]of Object.entries(s.styles)){if(!validId(id))throw Error('Неверный идентификатор');out.styles[id]={};for(const [k,v]of Object.entries(styles)){if(!styleRules[k])throw Error('Неизвестное свойство');const rule=styleRules[k];if(rule[1]==='number'){if(!(['width','height','minWidth','maxWidth','minHeight','maxHeight'].includes(k)&&typeof v==='string'&&/^(auto|fit-content|\d{1,3}%)$/.test(v))&&(!Number.isFinite(v)||v<rule[2]||v>rule[3]))throw Error('Размер вне диапазона')}else if(rule[1]==='image'){if(typeof v!=='string'||(v&&!safeSource(v)))throw Error('Неверный адрес фонового изображения')}else if(rule[1]==='color'){if(!/^#[0-9a-f]{6}$/i.test(v))throw Error('Неверный цвет')}else if(!rule[2].includes(v)&&!(k==='display'&&v==='inline-block'))throw Error('Неверное расположение');out.styles[id][k]=v}}
 for(const [id,v]of Object.entries(s.hidden)){if(typeof v!=='boolean')throw Error('Неверная видимость');if(!validId(id))throw Error('Неверный идентификатор');if(id!==ids.get(root))out.hidden[id]=v}
 if(!Array.isArray(s.moves)||s.moves.length>2000)throw Error('Неверный список перемещений');for(const m of s.moves){if(!validId(m.id)||!validId(m.target)||!['before','after','inside'].includes(m.where))throw Error('Неверная цель переноса');out.moves.push({id:m.id,target:m.target,where:m.where})}
 for(const [pr,entries]of Object.entries(s.content)){if(!entries||typeof entries!=='object')throw Error('Неверное содержание');out.content[pr]={};for(const [id,v]of Object.entries(entries)){if(!validId(id))throw Error('Неверный идентификатор');const o={};if(v.text!==undefined){if(!Array.isArray(v.text)||v.text.some(x=>typeof x!=='string'||x.length>100000))throw Error('Неверный текст');o.text=v.text}if(v.src!==undefined){if(typeof v.src!=='string'||!safeSource(v.src))throw Error('Неверный адрес изображения');o.src=v.src}if(v.href!==undefined){if(!safeSource(v.href))throw Error('Неверная ссылка');o.href=v.href}out.content[pr][id]=o}}
@@ -36,7 +36,7 @@ function safeSource(s){return S.safeSource(s)}
 function restore(){for(const [id,n]of [...nodes])if(original.get(id)?.added){if(n.hasAttribute("data-ve-added"))n.remove();nodes.delete(id);original.delete(id)}for(const [id,n]of nodes){n.removeAttribute("data-ve-image");n.removeAttribute("data-ve-background");n.removeAttribute("data-ve-photo");const o=original.get(id);if(n.parentElement!==o.parent||n.nextSibling!==o.next)o.parent.insertBefore(n,o.next?.parentNode===o.parent?o.next:null);if(o.style===null)n.removeAttribute('style');else n.setAttribute('style',o.style);n.hidden=o.hidden;n.toggleAttribute('data-preserve-content',o.preserve);const texts=[...n.childNodes].filter(t=>t.nodeType===3);o.text.forEach((v,i)=>{if(texts[i])texts[i].textContent=v});texts.slice(o.text.length).forEach(t=>t.remove());if(o.src!==null)n.setAttribute('src',o.src)}}
 function move(m){const n=nodes.get(m.id),t=nodes.get(m.target);if(!n||!t)return;if(n===root||n===t||n.contains(t))throw Error('Нельзя переместить элемент внутрь себя');if(t.closest('.gallery-stage,.thumbnails,.section-nav')||n.closest('.gallery-stage,.thumbnails,.section-nav'))throw Error('Управляемые элементы галереи и навигации перемещать нельзя');if(m.where==='inside'){if(!t.matches('main,article,section,aside,header,footer,div,ul,ol,li,figure,details')||t.matches('.identity,.project-logo'))throw Error('Выберите раздел или контейнер');t.append(n)}else{if(!t.parentElement||!root.contains(t.parentElement))throw Error('Недопустимая цель');t.parentElement.insertBefore(n,m.where==='before'?t:t.nextSibling)}}
 const palettes={ocean:['#102334','#e5f2ff','#4397bf'],forest:['#142820','#e8fff0','#59b78c'],light:['#f4f7fa','#172c3d','#537b96']};
-let v51=null,bindings=M.bind(root,V4GetProject(project),renderView,nodes);
+let v51=null,phoneGeometry=null,bindings=M.bind(root,V4GetProject(project),renderView,nodes);
 function apply(){restore();
 if(state.geometryRoles){const consumed=new Set(),counts=new Map();for(const n of nodes.values()){const role=M.role(n,root,bindings);counts.set(role,(counts.get(role)||0)+1)}for(const [id,n]of nodes){const role=M.role(n,root,bindings),geometry=state.geometryRoles[role];if(geometry&&counts.get(role)===1){state.styles[id]={...(state.styles[id]||{}),...A.pick(geometry,A.geometryKeys)};consumed.add(role)}}for(const role of consumed)delete state.geometryRoles[role]}
 M.context={project,layout:state};M.applyData(state.sharedData||{});host?.setCommon(state.sharedData||{});M.paintData(root,V4GetProject(project),bindings,state.sharedData||{},state);for(const [id,n]of nodes)if(n!==root&&!root.contains(n))nodes.delete(id);register(root,root.id?'id:'+root.id:'id:ve-card');for(const [n,b]of M.bind(root,V4GetProject(project),view,nodes))if(!bindings.has(n))bindings.set(n,b);S.additions(root,state,nodes,register);for(const [n,b]of M.bind(root,V4GetProject(project),view,nodes))if(!bindings.has(n))bindings.set(n,b);M.paintBindings(root,V4GetProject(project),bindings,state.sharedData);if(!nodes.has(selected))selected=ids.get(root);syncChoices();const v=palettes[state.palette];if(v)for(const [id,n]of nodes){const set=(k,x)=>n.style.setProperty(k,x,'important');if(n===root||n.matches('.content-section,.passport')){set('background-color',v[0]);set('background-image','none')}if(n.matches('h1,h2,h3,p,span,small,b,strong,dt,dd'))set('color',v[1]);if(n.matches('button,.verification')){set('background-color',v[2]);set('border-color',v[2])}}for(const m of state.moves)move(m);window.V5MovePresentation.apply(root,state,nodes);for(const [id,v]of Object.entries(state.styles)){const n=nodes.get(id);if(!n)continue;for(const [k,x]of Object.entries(v))S.setStyle(n,k,x)}
@@ -123,9 +123,9 @@ if(touchChoice&&touchPaint){const currentColor=panel.querySelector('[data-style=
 const scaleOutput=panel.querySelector('.ve-scale-percent');if(scaleOutput)scaleOutput.textContent=Math.round((Number(state.styles[selected]?.zoom)||parseFloat(getComputedStyle(n).zoom)||1)*100)+'%';
 const scaleCaption=panel.querySelector('[data-style="zoom"]')?.closest('label');if(scaleCaption)scaleCaption.firstChild.textContent=assetNode()?'Масштаб выбранного элемента':'Размер / Масштаб элемента';
 const touchZoom=panel.querySelector('.ve-touch-scale-value');if(touchZoom){const currentZoom=Number(state.styles[selected]?.zoom)||Number.parseFloat(getComputedStyle(n).zoom)||1;touchZoom.textContent=Math.round(currentZoom*100)+'%'}
-const href=$('#ve-href');if(href){href.disabled=!n.matches('a');href.value=n.getAttribute('href')||''}const history=$('#ve-history');if(history){history.replaceChildren();historyNames.forEach((name,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=(i+1)+'. '+name;b.title='Вернуться к состоянию до этого изменения';b.onclick=()=>{while(past.length>i)actions.undo()};li.append(b);history.append(li)})}v51?.refresh();host?.decorate()}
+const href=$('#ve-href');if(href){href.disabled=!n.matches('a');href.value=n.getAttribute('href')||''}const history=$('#ve-history');if(history){history.replaceChildren();historyNames.forEach((name,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=(i+1)+'. '+name;b.title='Вернуться к состоянию до этого изменения';b.onclick=()=>{while(past.length>i)actions.undo()};li.append(b);history.append(li)})}v51?.refresh();phoneGeometry?.refresh(n);host?.decorate()}
 $('#ve-fragment').onchange=()=>{$('#ve-text').value=[...nodes.get(selected).childNodes].filter(n=>n.nodeType===3)[+$('#ve-fragment').value]?.textContent||''};
-function select(id,inspect=false){if(!nodes.has(id))return;selected=id;v51?.reveal();if(editing&&host)requestAnimationFrame(()=>{const n=nodes.get(id);if(n&&!n.hidden){n.scrollIntoView({block:'nearest',inline:'nearest'});host.revealSelection?.(n)}});for(const [k,n]of nodes)n.classList.toggle('ve-selected',editing&&!host&&k===id);refresh();if(editing&&host){host.elementSelected?.();if(inspect)showPane('content');else showPane(pane);panel.querySelector('[data-pane="'+pane+'"]')?.scrollIntoView({block:'nearest'});}}
+function select(id,inspect=false,scrollInspector=true){if(!nodes.has(id))return;selected=id;v51?.reveal();if(editing&&host)requestAnimationFrame(()=>{const n=nodes.get(id);if(n&&!n.hidden){n.scrollIntoView({block:'nearest',inline:'nearest'});host.revealSelection?.(n)}});for(const [k,n]of nodes)n.classList.toggle('ve-selected',editing&&!host&&k===id);refresh();if(editing&&host){host.elementSelected?.();if(inspect)showPane('content');else showPane(pane);if(scrollInspector)panel.querySelector('[data-pane="'+pane+'"]')?.scrollIntoView({block:'nearest'});}}
 $('#ve-node').onchange=()=>select($('#ve-node').value);
 const actions={dock:()=>host?host.dock():panel.classList.toggle('ve-left'),parent:()=>{const id=ids.get(nodes.get(selected).parentElement);if(id)select(id)},text:()=>change(s=>{s.content[project]||={};s.content[project][selected]||={};const ts=[...nodes.get(selected).childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent);ts[+$('#ve-fragment').value||0]=$('#ve-text').value;s.content[project][selected].text=ts}),src:()=>change(s=>{const n=assetNode();if(!n)throw Error('Выберите изображение, логотип или иконку');if(!$('#ve-src').value.trim()||!safeSource($('#ve-src').value))throw Error('Укажите адрес изображения');const id=ids.get(n);s.content[project]||={};s.content[project][id]||={};s.content[project][id].src=$('#ve-src').value},'','Замена изображения / иконки'),move:()=>change(s=>s.moves.push({id:selected,target:$('#ve-target').value,where:$('#ve-place').value})),hide:()=>change(s=>s.hidden[selected]=!nodes.get(selected).hidden),recover:()=>change(s=>{delete s.hidden[$('#ve-hidden').value]}),origin:()=>change(s=>{s.moves=s.moves.filter(m=>m.id!==selected);delete s.styles[selected];delete s.hidden[selected];delete s.tooltips[selected];if(s.content[project])delete s.content[project][selected]}),save:async()=>{host?.capture();const snapshot=JSON.stringify(state);try{if(host)await host.saveAll();else{await A.saveTransaction(localStorage,{[M.DATA]:JSON.stringify(state.sharedData),[key]:JSON.stringify(M.persistable(state))})};saved=snapshot;status(JSON.stringify(state)===snapshot?'Все изменения сохранены в этом браузере':'Сохранён предыдущий снимок. Новые изменения требуют сохранения.')}catch(e){status('Сохранение не удалось: '+e.message+'. Изменения остаются в редакторе. Скачайте «Экспорт» перед F5; хранилище не очищено.')}},undo:()=>{if(past.length){lastGroup='';future.push(clone(state));futureNames.push(historyNames.pop()||'Изменение элемента');state=past.pop();if(host&&state.templateView!==renderView){host.reloadCurrent();return}apply();status('Действие отменено')}},redo:()=>{if(future.length){lastGroup='';past.push(clone(state));historyNames.push(futureNames.pop()||'Изменение элемента');state=future.pop();if(host&&state.templateView!==renderView){host.reloadCurrent();return}apply();status('Действие повторено')}},reset:()=>{if(confirm('Вернуть исходную структуру и оформление этого вида? Общие данные проекта сохранятся.'))change(s=>{const sharedData=s.sharedData;Object.assign(s,empty(),{sharedData,templateView:view})})},export:()=>{if(host){host.download(exportWorkspace());return}const url=URL.createObjectURL(new Blob([JSON.stringify(exportWorkspace(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='zetta-v5-editor-9-configurations.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},import:()=>$('#ve-import').click(),exit:()=>toggle(false)};
 actions.add=()=>{const type=$('#ve-library').value,target=$('#ve-target').value||selected,where=target===ids.get(root)?'inside':$('#ve-place').value,t=nodes.get(target);if(!t||t.closest('svg,.gallery-stage,.thumbnails,.section-nav')||(where==='inside'&&!t.matches('main,article,section,aside,header,footer,div,ul,ol,li,figure,details'))){status('Для нового блока выберите раздел или обычный контейнер карточки.');return}const id='ve-added-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);change(s=>s.additions.push({id,type,target,where}), '', 'Добавлен блок: '+S.library[type].name);if(nodes.has('id:'+id))select('id:'+id)};
@@ -272,8 +272,9 @@ const originalImageChange=$('#ve-image').onchange;$('#ve-image').onchange=async 
  placeTree();parent.addEventListener('resize',placeTree);addEventListener('pagehide',()=>{parent.removeEventListener('resize',placeTree);column.remove()},{once:true});
 }
 const treeTab=panel.querySelector('[data-pane-tab="blocks"]');treeTab.textContent='Структура';panel.querySelector('[data-pane-tab="content"]').textContent='Элемент';
+ const canDelete=n=>!!n&&n!==root&&!blocked(n);
  const controls=el('div',undefined,'ve-actions');controls.append(button('Группировать выбранные',group),button('Разгруппировать',ungroup),button('Удалить',deleteNode,'Удалить узел и его детей из дерева и карточки этого вида. До сохранения доступна отмена'),button('Восстановить выбранный',()=>change(s=>{delete s.removed[selected];delete s.hidden[selected]},'','Восстановлен объект')));treeBox.append(controls);
- function deleteNode(){const n=nodes.get(selected);if(!n||n===root||blocked(n)){status('Карточка и управляемые элементы защищены от удаления');return}const affected=[...nodes].filter(([,c])=>c===n||n.contains(c)).map(([id])=>id);if(n.children.length&&!confirm('Удалить «'+label(n)+'» вместе со всеми вложенными элементами из дерева и карточки этого вида и устройства? До сохранения можно нажать «Отменить». Скрыть/Показать и Вернуть не восстанавливают удалённое.'))return;change(s=>{s.deleted||={};for(const id of affected)s.deleted[id]=true},'','Удалён узел с вложенными элементами');multi.clear();}
+ function deleteNode(){const n=nodes.get(selected);if(!canDelete(n)){status('Карточка и управляемые элементы защищены от удаления');return}const affected=[...nodes].filter(([,c])=>c===n||n.contains(c)).map(([id])=>id);if(n.children.length&&!confirm('Удалить «'+label(n)+'» вместе со всеми вложенными элементами из дерева и карточки этого вида и устройства? До сохранения можно нажать «Отменить». Скрыть/Показать и Вернуть не восстанавливают удалённое.'))return;change(s=>{s.deleted||={};for(const id of affected)s.deleted[id]=true},'','Удалён узел с вложенными элементами');multi.clear();}
  function addAt(target,where='inside',type=$('#ve-library').value){if(target===ids.get(root)&&['before','after'].includes(where))where=where==='before'?'first':'inside';const t=nodes.get(target);if(!t||blocked(t)||where==='inside'&&!container(t)){status('Выберите обычный контейнер. Управляемая галерея защищена.');return}const id=uid();if(['button','link','text','heading','image','icon','stat'].includes(type)){const key=id.slice(9),custom={key,type:type==='link'?'button':type,text:type==='button'||type==='link'?'Новая кнопка':type==='heading'?'Новый заголовок':type==='icon'?'✦':type==='stat'?'0':'Новый текст',url:'',icon:'',action:'url'};change(s=>{s.sharedData=M.patch(s.sharedData,project,'custom',[...(p.custom||[]),custom]);s.customVisible[key]=true;place(s,'id:ve-custom-'+key,target,where)},'','Добавлен общий элемент');if(nodes.has('id:ve-custom-'+key))select('id:ve-custom-'+key)}else{change(s=>{s.additions.push({id,type,target:ids.get(root),where:'inside'});place(s,'id:'+id,target,where)},'','Добавлен '+(S.library[type]?.name||'блок'));if(nodes.has('id:'+id))select('id:'+id)}}
  actions.move=()=>change(s=>place(s,selected,$('#ve-target').value,$('#ve-place').value),'','Перемещён объект');$('[data-action="move"]').onclick=actions.move;
  actions.add=()=>addAt($('#ve-target').value||selected,$('#ve-place').value,$('#ve-library').value);for(const b of panel.querySelectorAll('button'))if(b.textContent==='＋ Добавить блок')b.onclick=actions.add;
@@ -321,10 +322,183 @@ const treeTab=panel.querySelector('[data-pane-tab="blocks"]');treeTab.textConten
  renderField();if(state.transfer){status('Прежняя копия сохранена в резервном снимке. Для нового переноса используйте «Копировать геометрию».');}refresh();
  const essentials=el('details',undefined,'ve-essential-properties');essentials.append(el('summary','Основные свойства'));for(const k of ['fontSize','padding','gap','borderRadius']){const control=panel.querySelector('[data-style="'+k+'"]')?.closest('label');if(control)essentials.append(control)}design.insertBefore(essentials,design.querySelector('.ve-quick-colors').closest('details'));
  const tools=el('div',undefined,'ve-element-tools');tools.setAttribute('role','group');tools.setAttribute('aria-label','Действия с выбранным элементом');const revealControl=selector=>{showPane('blocks');const n=panel.querySelector(selector);n?.closest('details')?.setAttribute('open','');n?.scrollIntoView({block:'center'});n?.focus()};tools.append(button('＋ Добавить',()=>revealControl('#ve-library'),'Добавить блок из библиотеки компонентов'),button('⧉ Копия',()=>actions.duplicate(),'Дублировать выбранный элемент'),button('↕ Перенос',()=>revealControl('#ve-target'),'Выбрать место для перемещения элемента'),button('⌫ Удалить',()=>deleteNode(),'Удаляет узел и детей из дерева и карточки этого вида и устройства. До сохранения нажмите «Отменить»'));panel.querySelector('.ve-sticky-head').append(tools);
+ if(host&&parent.document.body.classList.contains('ve-phone')){
+  function structureOrder(){
+   const order=[];
+   function visit(n){
+    if(!logical(n)||!ids.has(n))return;
+    order.push(ids.get(n));
+    for(const child of n.children)visit(child);
+   }
+   visit(root);
+   return order;
+  }
+  phoneGeometry=buildPhoneGeometry(el,button,{structureOrder,canDelete,deleteNode});
+  design.querySelector('.ve-quick-position').closest('details').dataset.phoneGeometryLegacy='';
+  showPane(pane);
+  phoneGeometry.refresh(nodes.get(selected));
+ }
  return {refresh,applyFormats,bindHighlightHandle(handle,id){handle.draggable=true;handle.ondragstart=e=>startDrag(e,id);handle.ondragend=clearDrop;pointerHandle(handle,id)},reveal(){for(const n of path(nodes.get(selected)))collapsed.delete(ids.get(n));state.treeCollapsed=[...collapsed]}};
 }
 
-function showPane(name){pane=name;for(const n of panel.querySelectorAll('[data-pane]'))n.hidden=n.dataset.pane!==name;for(const b of panel.querySelectorAll('[data-pane-tab]'))b.setAttribute('aria-selected',String(b.dataset.paneTab===name))}
+function showPane(name){pane=name;
+ if(phoneGeometry&&(name==='content'||name==='design')){
+  const destination=panel.querySelector('[data-pane="'+name+'"]');
+  if(phoneGeometry.section.parentElement!==destination)destination.prepend(phoneGeometry.section);
+ }
+ for(const n of panel.querySelectorAll('[data-pane]'))n.hidden=n.dataset.pane!==name;for(const b of panel.querySelectorAll('[data-pane-tab]'))b.setAttribute('aria-selected',String(b.dataset.paneTab===name))}
+function moveBy(dx,dy,delta){change(s=>{const st=s.styles[selected]||(s.styles[selected]={});
+st.offsetX=Math.max(-160,Math.min(160,(Number(st.offsetX)||0)+dx*delta));
+st.offsetY=Math.max(-160,Math.min(160,(Number(st.offsetY)||0)+dy*delta));},'nudge:'+selected,'Передвинут выбранный элемент')}
+function changeScale(dir){const current=Number(state.styles[selected]?.zoom)||Number.parseFloat(getComputedStyle(nodes.get(selected)).zoom)||1;
+const next=Math.max(.25,Math.min(3,Math.round((current+dir*.1)*100)/100));
+change(s=>{s.styles[selected]||={};s.styles[selected].zoom=next},'quick-zoom:'+selected,'Масштаб выбранного элемента')}
+function buildPhoneGeometry(el,button,{structureOrder,canDelete,deleteNode}){
+ const section=el('details',undefined,'ve-inspector-group ve-phone-geometry');
+ section.open=true;
+ section.append(el('summary','Размер и положение'));
+
+ const top=el('div',undefined,'ve-phone-geometry-top');
+ const stepLabel=el('label','Шаг (px)');
+ const step=el('select');
+ step.setAttribute('aria-label','Шаг перемещения и размера в пикселях');
+ for(const n of [1,5,10,20])step.add(new Option(String(n),String(n)));
+ step.value='5';
+ stepLabel.append(step);
+
+ const scale=el('div',undefined,'ve-phone-element-scale');
+ const scaleValue=el('output','100%');
+ const scaleButtons=el('div');
+ scaleButtons.append(
+  button('−',()=>changeScale(-1),'Уменьшить пропорционально'),
+  scaleValue,
+  button('+',()=>changeScale(1),'Увеличить пропорционально')
+ );
+ scale.append(el('span','Масштаб'),scaleButtons);
+
+ const lockLabel=el('label',undefined,'ve-phone-aspect');
+ const lock=el('input');
+ lock.type='checkbox';
+ lock.checked=true;
+ lockLabel.append(lock,el('span','Сохранять пропорции'));
+
+ function dimensions(n){
+  const computed=getComputedStyle(n),zoom=n.currentCSSZoom||1;
+  const styles=state.styles[ids.get(n)]||{};
+  return {
+   width:typeof styles.width==='number'?styles.width:parseFloat(computed.width)||n.offsetWidth||n.getBoundingClientRect().width/zoom,
+   height:typeof styles.height==='number'?styles.height:parseFloat(computed.height)||n.offsetHeight||n.getBoundingClientRect().height/zoom
+  };
+ }
+ function resize(key,value){
+  const n=nodes.get(selected),size=dimensions(n),other=key==='width'?'height':'width';
+  const [,,min,max]=styleRules[key];
+  const ratio=lock.checked?size[other]/size[key]:0;
+  let lower=min,upper=max;
+  if(ratio>0&&Number.isFinite(ratio)){
+   lower=Math.max(min,min/ratio);
+   upper=Math.min(max,max/ratio);
+  }
+  const inRange=lower<=upper;
+  const round=x=>Math.round(x*100)/100;
+  const next=round(Math.min(inRange?upper:max,Math.max(inRange?lower:min,value)));
+  change(s=>{
+   const style=s.styles[selected]||={};
+   if(getComputedStyle(n).display==='inline'&&!n.matches('img,svg,video,canvas,iframe'))style.display='inline-block';
+   style[key]=next;
+   if(inRange&&ratio>0&&Number.isFinite(ratio))style[other]=Math.max(min,Math.min(max,round(next*ratio)));
+  },'phone-size:'+selected+':'+key,styleRules[key][0]);
+  refreshFields(n);
+ }
+ const fields={};
+ for(const [key,name] of [['width','Ширина (px)'],['height','Высота (px)']]){
+  const label=el('label',name),field=el('input');
+  field.type='number';
+  field.inputMode='decimal';
+  field.step='any';
+  field.onchange=()=>{
+   if(Number.isFinite(field.valueAsNumber))resize(key,field.valueAsNumber);
+   else refreshFields(nodes.get(selected));
+  };
+  field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();field.blur()}};
+  label.append(field);
+  top.append(label);
+  fields[key]=field;
+ }
+ top.prepend(stepLabel,scale,lockLabel);
+
+ const lower=el('div',undefined,'ve-phone-geometry-actions');
+ function pad(title,entries){
+  const group=el('section',undefined,'ve-phone-geometry-pad');
+  const grid=el('div',undefined,'ve-phone-pad-grid');
+  for(const [position,symbol,caption,run] of entries){
+   const b=button(symbol,run,caption);
+   b.dataset.direction=position;
+   grid.append(b);
+  }
+  group.append(el('strong',title),grid);
+  return group;
+ }
+ const delta=()=>Number(step.value);
+ const move=pad('Перемещение',[
+  ['up','↑','Сдвинуть вверх',()=>moveBy(0,-1,delta())],
+  ['left','←','Сдвинуть влево',()=>moveBy(-1,0,delta())],
+  ['center','⊙','Сбросить положение',()=>panel.querySelector('.ve-position-reset').click()],
+  ['right','→','Сдвинуть вправо',()=>moveBy(1,0,delta())],
+  ['down','↓','Сдвинуть вниз',()=>moveBy(0,1,delta())]
+ ]);
+ const size=pad('Размер',[
+  ['up','↑','Увеличить высоту',()=>stepSize('height',1)],
+  ['left','←','Уменьшить ширину',()=>stepSize('width',-1)],
+  ['center','⛶','Сбросить ширину и высоту',()=>change(s=>{
+   if(s.styles[selected]){
+    delete s.styles[selected].width;
+    delete s.styles[selected].height;
+    if(s.styles[selected].display==='inline-block')delete s.styles[selected].display;
+   }
+  },'','Сброшены ширина и высота')],
+  ['right','→','Увеличить ширину',()=>stepSize('width',1)],
+  ['down','↓','Уменьшить высоту',()=>stepSize('height',-1)]
+ ]);
+ function stepSize(key,dir){
+  resize(key,dimensions(nodes.get(selected))[key]+dir*delta());
+ }
+
+ const navigation=el('div',undefined,'ve-phone-element-navigation');
+ let previous,next;
+ const back=button('◂ Предыдущий элемент',()=>select(previous,false,false),'Предыдущий элемент');
+ const forward=button('Следующий элемент ▸',()=>select(next,false,false),'Следующий элемент');
+ back.dataset.originalHelp='Выбирает предыдущий элемент в порядке дерева.';
+ forward.dataset.originalHelp='Выбирает следующий элемент в порядке дерева.';
+ const remove=button('Удалить',deleteNode);
+ const icon=el('span','🗑︎');
+ icon.setAttribute('aria-hidden','true');
+ remove.prepend(icon);
+ remove.className='ve-phone-element-delete';
+ navigation.append(back,forward,remove);
+ lower.append(move,navigation,size);
+ section.append(top,lower);
+ function refreshFields(n){
+  const size=dimensions(n);
+  for(const [key,field] of Object.entries(fields)){
+   field.value=size[key]>0?String(Math.round(size[key])):'';
+   field.disabled=size[key]<=0;
+  }
+ }
+ return {section,refresh(n){
+  refreshFields(n);
+  scaleValue.textContent=Math.round((Number(state.styles[selected]?.zoom)||parseFloat(getComputedStyle(n).zoom)||1)*100)+'%';
+   const order=structureOrder();
+  let index=order.indexOf(selected);
+  for(let parent=n.parentElement;index<0&&parent;parent=parent.parentElement)index=order.indexOf(ids.get(parent));
+  previous=order[index-1];
+  next=order[index+1];
+  back.disabled=!previous;
+  forward.disabled=!next;
+  remove.disabled=!canDelete(n);
+ }};
+}
+
 function buildInterface(){const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n},button=(text,fn)=>{const n=el("button",text);n.type="button";n.onclick=fn;return n};const take=s=>panel.querySelector(s),labelFor=s=>take(s).closest('label');const title=take('h2');title.textContent='Визуальный редактор';const dock=take('[data-action="dock"]');dock.textContent='Панель слева / справа';const projectLabel=labelFor('#ve-project'),nodeLabel=labelFor('#ve-node'),parent=take('[data-action="parent"]'),fragment=labelFor('#ve-fragment'),text=take('#ve-text'),textApply=take('[data-action="text"]'),source=labelFor('#ve-src'),sourceApply=take('[data-action="src"]'),file=labelFor('#ve-image'),styles=take('#ve-styles'),palette=labelFor('#ve-palette'),blocks=take('details'),statusNode=take('#ve-status'),importFile=take('#ve-import');
 const footer=document.createElement('div');footer.className='ve-toolbar-actions';const footerActions=document.createElement('div');footerActions.className='ve-actions';for(const name of ['save','undo','redo','reset','export','import','exit'])footerActions.append(take('[data-action="'+name+'"]'));footer.append(footerActions,importFile,statusNode);footer.querySelector('[data-action="exit"]').textContent='К каталогу';footer.querySelector('[data-action="exit"]').onclick=()=>{if(host)host.capture();(host?parent:window).location.href='./'};
 const content=document.createElement('section'),design=document.createElement('section'),blockPane=document.createElement('section');for(const [n,id]of [[content,'content'],[design,'design'],[blockPane,'blocks']]){n.className='ve-pane';n.dataset.pane=id;n.id='ve-pane-'+id;n.setAttribute('role','tabpanel')}
@@ -364,9 +538,7 @@ const stepLabel=document.createElement('label');stepLabel.textContent='Шаг с
 const step=document.createElement('select');step.setAttribute('aria-label','Шаг перемещения в пикселях');
 for(const n of [1,5,10,20])step.add(new Option(n+' px',String(n)));step.value='5';stepLabel.append(step);
 const moveGrid=document.createElement('div');moveGrid.className='ve-dpad';
-function nudge(dx,dy){const delta=Number(step.value)||5;change(s=>{const st=s.styles[selected]||(s.styles[selected]={});
-st.offsetX=Math.max(-160,Math.min(160,(Number(st.offsetX)||0)+dx*delta));
-st.offsetY=Math.max(-160,Math.min(160,(Number(st.offsetY)||0)+dy*delta));},'nudge:'+selected,'Передвинут выбранный элемент')}
+function nudge(dx,dy){moveBy(dx,dy,Number(step.value)||5)}
 for(const [symbol,caption,dx,dy,pos]of [['↑','Вверх',0,-1,'up'],['←','Влево',-1,0,'left'],['⊙','Сбросить сдвиг',0,0,'center'],['→','Вправо',1,0,'right'],['↓','Вниз',0,1,'down']]){
 const b=document.createElement('button');b.type='button';b.textContent=symbol;b.className='ve-dpad-'+pos;b.title=caption;b.setAttribute('aria-label',caption);
 b.onclick=pos==='center'?()=>resetPosition.click():()=>nudge(dx,dy);moveGrid.append(b)}
@@ -400,9 +572,6 @@ touchMoves.append(touchMovesTitle,touchGrid);
 const touchScale=document.createElement('div');touchScale.className='ve-touch-scale';
 const touchScaleTitle=document.createElement('span');touchScaleTitle.textContent='Масштаб';
 const touchScaleValue=document.createElement('output');touchScaleValue.className='ve-touch-scale-value';touchScaleValue.textContent='100%';
-function changeScale(dir){const current=Number(state.styles[selected]?.zoom)||Number.parseFloat(getComputedStyle(nodes.get(selected)).zoom)||1;
-const next=Math.max(.25,Math.min(3,Math.round((current+dir*.1)*100)/100));
-change(s=>{s.styles[selected]||={};s.styles[selected].zoom=next},'quick-zoom:'+selected,'Масштаб выбранного элемента')}
 for(const [caption,symbol,dir]of [['Увеличить пропорционально','+',1],['Уменьшить пропорционально','−',-1]]){
 const b=document.createElement('button');b.type='button';b.textContent=symbol;b.title=caption;b.setAttribute('aria-label',caption);b.onclick=()=>changeScale(dir);
 touchScale.append(b)}

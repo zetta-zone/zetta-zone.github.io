@@ -165,7 +165,7 @@ function mountPhoneToolbar(panel){
    const pane=panel.querySelector('#'+tab.getAttribute('aria-controls'));
    if(pane&&!pane.hidden)pane.scrollIntoView({block:'start',inline:'nearest'});
   }
-  if(event.target.closest('.ve-element-tools button:not([data-structure-help]),.ve-touch-actions button,[data-action=hide],[data-action=recover],[data-action=move]'))startEditing();
+  if(event.target.closest('.ve-element-tools button:not([data-structure-help]),.ve-touch-actions button,.ve-phone-geometry button:not(.ve-phone-element-delete),[data-action=hide],[data-action=recover],[data-action=move]'))startEditing();
  });
  for(const event of ['input','change'])inspector.addEventListener(event,e=>{
   if(!e.target.closest('#ve-phone-view-settings,.ve-project-picker'))startEditing();

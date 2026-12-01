@@ -244,3 +244,82 @@ body.ve-host.ve-phone .ve-help-tip{pointer-events:none}
  body.ve-host.ve-phone #host-side .ve-phone-commands{gap:3px}
  body.ve-host.ve-phone #host-side .ve-phone-primary button{min-width:36px;padding-inline:5px}
 }
+
+/* Size and position in the phone inspector. */
+.ve-phone-geometry{display:none}
+body.ve-host.ve-phone #host-side .ve-pane [data-phone-geometry-legacy]{display:none}
+body.ve-host.ve-phone #host-side .ve-pane .ve-phone-geometry{
+ display:block;container-type:inline-size;min-width:0;color:#e5f7ff;
+ border-color:#4b8197;background:#102a3a;
+}
+.ve-phone-geometry-top,.ve-phone-geometry-actions{
+ display:grid;gap:4px;align-items:end;min-width:0
+}
+.ve-phone-geometry-top{grid-template-columns:1fr 1.65fr 1.3fr 1fr 1fr;padding-block:4px 8px}
+body.ve-host.ve-phone #host-side .ve-phone-geometry-top>label,
+.ve-phone-element-scale{
+ display:grid;align-content:end;gap:4px;margin:0;min-width:0;
+ text-align:center;font-size:11px;line-height:1.15
+}
+body.ve-host.ve-phone #host-side .ve-phone-geometry :is(button,input,select){
+ box-sizing:border-box;min-width:0;margin:0;border:1px solid #6498ae;
+ border-radius:7px;background:#1a3e52;color:#e5f7ff;touch-action:manipulation
+}
+body.ve-host.ve-phone #host-side .ve-phone-geometry-top :is(input[type=number],select){
+ width:100%;height:40px;min-height:40px;padding:2px 3px;text-align:center;font-size:16px
+}
+body.ve-host.ve-phone #host-side .ve-phone-geometry-top select{font-size:13px}
+.ve-phone-element-scale>div{
+ display:grid;grid-template-columns:minmax(22px,1fr) max-content minmax(22px,1fr);
+ gap:2px;align-items:center;font-variant-numeric:tabular-nums
+}
+body.ve-host.ve-phone #host-side .ve-phone-geometry button{
+ width:100%;min-height:40px;padding:2px;line-height:1.12
+}
+body.ve-host.ve-phone #host-side .ve-phone-element-scale button{font-size:20px}
+body.ve-host.ve-phone #host-side .ve-phone-geometry .ve-phone-aspect{
+ place-items:center;align-content:center;min-height:44px;cursor:pointer
+}
+body.ve-host.ve-phone #host-side .ve-phone-aspect input{
+ appearance:none;position:relative;width:36px;height:20px;min-height:0;
+ border-radius:20px
+}
+.ve-phone-aspect input::before{
+ content:"";position:absolute;inset:2px auto 2px 2px;aspect-ratio:1;border-radius:50%;background:#e5f7ff
+}
+body.ve-host.ve-phone #host-side .ve-phone-aspect input:checked{background:#198463}
+.ve-phone-aspect input:checked::before{inset-inline:auto 2px}
+.ve-phone-geometry-actions{
+ grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.15fr);
+ align-items:end;padding-block:8px 3px;border-top:1px solid #426e82
+}
+.ve-phone-geometry-pad{display:grid;gap:5px;text-align:center;min-width:0}
+.ve-phone-geometry-pad strong{font-size:11px;line-height:1.2}
+.ve-phone-pad-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.ve-phone-pad-grid [data-direction=up]{grid-area:1/2}
+.ve-phone-pad-grid [data-direction=left]{grid-area:2/1}
+.ve-phone-pad-grid [data-direction=center]{grid-area:2/2}
+.ve-phone-pad-grid [data-direction=right]{grid-area:2/3}
+.ve-phone-pad-grid [data-direction=down]{grid-area:3/2}
+body.ve-host.ve-phone #host-side .ve-phone-pad-grid button{font-size:21px}
+.ve-phone-element-navigation{display:grid;gap:3px;min-width:0}
+body.ve-host.ve-phone #host-side .ve-phone-element-navigation button{
+ font-size:11px;overflow-wrap:anywhere
+}
+body.ve-host.ve-phone #host-side .ve-phone-geometry .ve-phone-element-delete{
+ display:flex;align-items:center;justify-content:center;gap:4px;
+ background:#462b38;border-color:#946477;color:#ffe5ec
+}
+.ve-phone-element-delete>span{font-size:16px}
+body.ve-host.ve-phone #host-side .ve-phone-geometry button:disabled{opacity:.42}
+body.ve-host.ve-phone #host-side .ve-phone-geometry button:active:not(:disabled){background:#30667a}
+@container (max-width:275px){
+ .ve-phone-geometry-top{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .ve-phone-geometry-top>*{grid-column:span 2}
+ .ve-phone-geometry-top>:nth-last-child(-n+2){grid-column:span 3}
+ .ve-phone-geometry-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .ve-phone-element-navigation{grid-area:2/1/auto/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+body.ve-host.ve-phone #host-side .ve-phone-geometry-top input[type=number]{appearance:textfield}
+.ve-phone-geometry-top input[type=number]::-webkit-inner-spin-button,
+.ve-phone-geometry-top input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
