@@ -7,6 +7,41 @@ if((params.get('ve-view')||'detail')==='detail'&&['desktop','tablet'].includes(d
  const hero=document.querySelector('#hero');
  const registration=hero.querySelector('.passport .primary-actions .registration');
  hero.classList.add('subterra-hero-wide');
+ const metrics=hero.querySelector('.overview-metrics');
+ const captions=['Игроки','Сделано ударов','Выковано майнеров','Сделок с рудой'];
+ const indicator=document.createElement('span');
+ indicator.className='subterra-mine-indicator';
+ indicator.textContent='Прямо из шахты';
+ function formatMetrics(){
+  if(!metrics.contains(indicator))metrics.prepend(indicator);
+  const fields=V51Model.data()[p.id]?.fields||{};
+  metrics.querySelectorAll(':scope>div').forEach((metric,i)=>{
+   const label=metric.querySelector('span');
+   if(!label||!captions[i])return;
+   const path='stats.'+i+'.label';
+   const text=V51Model.hasField(fields,path)?V51Model.get(p,path):captions[i];
+   if(label.textContent!==text)label.textContent=text;
+   label.removeAttribute('title');
+   label.dataset.v51Field=path;
+   if(metric.firstElementChild!==label)metric.prepend(label);
+  });
+ }
+ formatMetrics();
+ addEventListener('v5:editor-apply',formatMetrics);
+ matchMedia('(min-width:701px)').addEventListener('change',formatMetrics);
+
+ hero.querySelectorAll('.unique>span').forEach((item,i)=>{
+  if(i>1||item.firstChild?.nodeType!==Node.TEXT_NODE)return;
+  const text=item.firstChild;
+  const end=text.data.indexOf(' ');
+  if(end<0)return;
+  const icon=document.createElement('i');
+  icon.className='subterra-hero-highlight-icon';
+  icon.setAttribute('aria-hidden','true');
+  text.data=text.data.slice(end);
+  item.prepend(icon);
+ });
+
  registration.classList.add('subterra-hero-registration');
  // Keep the original button and arrow so existing editor paths still resolve.
  const label=document.createElement('span');
