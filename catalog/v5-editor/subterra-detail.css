@@ -196,10 +196,10 @@ body:not(.section-mode) #hero.subterra-tablet-portrait{
 #hero.subterra-tablet-portrait .identity>div:not(.project-logo){
  display:flex;flex:1;flex-direction:column;align-items:flex-start;min-width:0;
 }
-#hero.subterra-tablet-portrait .identity h1{order:0;margin:0;font-size:clamp(28px,4vw,40px)}
-#hero.subterra-tablet-portrait .identity #essence{order:1;margin:4px 0;font-size:16px;line-height:1.35}
+#hero.subterra-tablet-portrait .identity h1{order:1;margin:0;font-size:clamp(28px,4vw,40px)}
+#hero.subterra-tablet-portrait .identity #essence{order:2;margin:4px 0;font-size:16px;line-height:1.35}
 #hero.subterra-tablet-portrait .identity .eyebrow{
- order:2;position:static;max-width:none;margin:0 0 7px;font-size:10px;letter-spacing:.07em;color:var(--muted);
+ order:0;position:static;max-width:none;margin:0 0 4px;font-size:10px;letter-spacing:.07em;color:var(--muted);
 }
 #hero.subterra-tablet-portrait .identity .platforms{
  order:3;container-type:inline-size;width:100%;min-width:0;overflow:hidden;
