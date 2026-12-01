@@ -174,3 +174,65 @@
  #hero.subterra-hero-wide .passport .ratings .rating-graphic{line-height:1}
  #hero.subterra-hero-wide .passport .quick-facts{line-height:1.35}
 }
+
+/* The tablet portrait banner spans both columns without moving the editor nodes. */
+body:not(.section-mode) #hero.subterra-tablet-portrait{
+ container-type:inline-size;
+ --subterra-column-gap:18px;
+ --subterra-gallery-share:.52;
+ --subterra-action-indent:calc((100cqi - var(--subterra-column-gap))*var(--subterra-gallery-share) + var(--subterra-column-gap));
+ grid-template-columns:minmax(0,calc((100% - var(--subterra-column-gap))*var(--subterra-gallery-share))) minmax(0,1fr);
+ gap:18px var(--subterra-column-gap);
+}
+#hero.subterra-tablet-portrait>.project-header{
+ grid-template-columns:minmax(0,1fr) auto;column-gap:9px;
+}
+#hero.subterra-tablet-portrait>.project-header>.identity{
+ width:100%;align-items:center;gap:12px;
+}
+#hero.subterra-tablet-portrait .identity>.project-logo{
+ align-self:center;
+}
+#hero.subterra-tablet-portrait .identity>div:not(.project-logo){
+ display:flex;flex:1;flex-direction:column;align-items:flex-start;min-width:0;
+}
+#hero.subterra-tablet-portrait .identity h1{order:0;margin:0;font-size:clamp(28px,4vw,40px)}
+#hero.subterra-tablet-portrait .identity #essence{order:1;margin:4px 0;font-size:16px;line-height:1.35}
+#hero.subterra-tablet-portrait .identity .eyebrow{
+ order:2;position:static;max-width:none;margin:0 0 7px;font-size:10px;letter-spacing:.07em;color:var(--muted);
+}
+#hero.subterra-tablet-portrait .identity .platforms{
+ order:3;container-type:inline-size;width:100%;min-width:0;overflow:hidden;
+}
+#hero.subterra-tablet-portrait .identity .platform-options{
+ display:flex;flex-wrap:nowrap;gap:4px;max-width:100%;
+}
+#hero.subterra-tablet-portrait .identity .platform-label{
+ gap:4px;padding:3px 6px;font-size:10px;line-height:1.15;flex:none;
+}
+#hero.subterra-tablet-portrait .identity .platform-label b{
+ display:inline-flex;align-items:center;font-size:12px;
+}
+#hero.subterra-tablet-portrait .identity .platform-label svg{width:12px;height:12px}
+#hero.subterra-tablet-portrait .identity .platform-label.unavailable{display:none}
+@container(max-width:385px){
+ #hero.subterra-tablet-portrait .identity .platform-label{font-size:0;gap:0}
+}
+body:not(.section-mode) #hero.subterra-tablet-portrait>.visual-story{
+ display:flex;flex-direction:column;align-self:stretch;
+ margin-block-end:calc(var(--subterra-actions-height,84px) + 10px);
+}
+#hero.subterra-tablet-portrait .visual-story>.gallery-stage{
+ flex:1 0 auto;min-height:0;
+}
+#hero.subterra-tablet-portrait .visual-story .gallery-track img{object-fit:cover}
+body:not(.section-mode) #hero.subterra-tablet-portrait>.passport>.primary-actions:has(>.subterra-hero-registration:not([hidden])){
+ box-sizing:border-box;width:100cqi;margin-inline-start:calc(-1 * var(--subterra-action-indent));
+ margin-block-start:10px;
+}
+#hero.subterra-tablet-portrait .passport:has(>.quick-facts:not([hidden]) + .primary-actions > .compare-button:not([hidden])){
+ --subterra-compare-width:clamp(72px,calc((100cqi - var(--subterra-column-gap)) * (1 - var(--subterra-gallery-share)) * .2),106px);
+}
+.dossier #hero.subterra-tablet-portrait .passport>.quick-facts:not([hidden]) + .primary-actions:has(>.subterra-hero-registration:not([hidden]))>.compare-button{
+ bottom:calc(100% + 25px);
+}

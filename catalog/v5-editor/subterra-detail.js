@@ -7,6 +7,26 @@ if((params.get('ve-view')||'detail')==='detail'&&['desktop','tablet'].includes(d
  const hero=document.querySelector('#hero');
  const registration=hero.querySelector('.passport .primary-actions .registration');
  hero.classList.add('subterra-hero-wide');
+ const tabletScreen=win=>win.matchMedia('(pointer:coarse)').matches&&
+  Math.min(win.screen.width,win.screen.height)>=700;
+ const portraitTablet=window.parent!==window&&params.has('ve-preview')&&tabletScreen(window.parent)
+  ?window.parent.matchMedia('(orientation:portrait)')
+  :matchMedia('(orientation:portrait)');
+ const isTablet=params.has('ve-device')?device==='tablet':tabletScreen(window)||device==='tablet';
+ if(isTablet){
+  const actions=registration.parentElement;
+  function fitPortraitTablet(){
+   const portrait=portraitTablet.matches;
+   hero.classList.toggle('subterra-tablet-portrait',portrait);
+   hero.style.setProperty('--subterra-actions-height',portrait?actions.offsetHeight+'px':'0px');
+  }
+  const actionSize=new ResizeObserver(fitPortraitTablet);
+  actionSize.observe(actions);
+  portraitTablet.addEventListener('change',fitPortraitTablet);
+  addEventListener('v5:editor-apply',fitPortraitTablet);
+  fitPortraitTablet();
+ }
+
  const metrics=hero.querySelector('.overview-metrics');
  const captions=['Игроки','Сделано ударов','Выковано майнеров','Сделок с рудой'];
  const indicator=document.createElement('span');
