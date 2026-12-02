@@ -237,3 +237,10 @@ body:not(.section-mode) #hero.subterra-tablet-portrait>.passport>.primary-action
  block-size:var(--subterra-info-control-height,44px);
  bottom:calc(100% + 25px + (44px - var(--subterra-info-control-height,44px)) / 2);
 }
+
+/* Comparison and the three facts share their upper/lower edges. */
+.dossier #hero.subterra-hero-wide .passport>.quick-facts:not([hidden]) + .primary-actions>.compare-button{
+ top:var(--subterra-compare-top,auto)!important;bottom:auto!important;
+ height:var(--subterra-compare-height,56px)!important;block-size:var(--subterra-compare-height,56px)!important;
+ box-sizing:border-box;
+}

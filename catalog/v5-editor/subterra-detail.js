@@ -7,6 +7,24 @@ if((params.get('ve-view')||'detail')==='detail'&&['desktop','tablet'].includes(d
  const hero=document.querySelector('#hero');
  const registration=hero.querySelector('.passport .primary-actions .registration');
  hero.classList.add('subterra-hero-wide');
+ // Match comparison to the full facts block, including wrapped values.
+ const facts=hero.querySelector('.passport>.quick-facts');
+ const compareActions=hero.querySelector('.passport>.primary-actions');
+ function fitCompare(){
+  if(!facts||!compareActions||facts.hidden)return;
+  const f=facts.getBoundingClientRect(),a=compareActions.getBoundingClientRect();
+  const scale=compareActions.offsetWidth?a.width/compareActions.offsetWidth:1;
+  if(!scale||!f.height)return;
+  compareActions.style.setProperty('--subterra-compare-top',(f.top-a.top)/scale+'px');
+  compareActions.style.setProperty('--subterra-compare-height',f.height/scale+'px');
+ }
+ const compareSize=new ResizeObserver(fitCompare);
+ if(facts)compareSize.observe(facts);
+ if(compareActions)compareSize.observe(compareActions);
+ addEventListener('v5:editor-apply',()=>requestAnimationFrame(fitCompare));
+ addEventListener('resize',fitCompare);
+ requestAnimationFrame(fitCompare);
+
  const tabletScreen=win=>win.matchMedia('(pointer:coarse)').matches&&
   Math.min(win.screen.width,win.screen.height)>=700;
  const portraitTablet=window.parent!==window&&params.has('ve-preview')&&tabletScreen(window.parent)
