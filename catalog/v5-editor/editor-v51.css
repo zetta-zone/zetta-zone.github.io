@@ -573,15 +573,18 @@ body.ve-host.ve-panel-hidden .ve-host-layout>.v51-structure-column,
 body.ve-host.ve-panel-hidden .ve-highlights{display:none!important}
 body.ve-host.ve-panel-hidden .ve-host-workspace{padding-top:48px}
 /* Category above the hero, aligned with the close control. */
-.dossier.v51-category-heading{padding-top:54px!important}
-body .dossier.v51-category-heading>.v51-top-category{position:absolute!important;inset:10px 56px auto 26px!important;display:block!important;width:auto!important;max-width:none!important;height:34px!important;min-height:0!important;margin:0!important;padding:0!important;transform:none!important;line-height:34px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:29}
-@media(max-width:480px){body .dossier.v51-category-heading>.v51-top-category{top:7px!important;left:16px!important;height:32px!important;line-height:32px!important}}
+.dossier.v51-category-heading{padding-top:34px!important}
+body .dossier.v51-category-heading>.v51-top-category{position:absolute!important;inset:10px 56px auto 26px!important;display:block!important;width:auto!important;max-width:none!important;height:20px!important;min-height:0!important;margin:0!important;padding:0!important;transform:none!important;line-height:20px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:29}
+@media(max-width:480px){body .dossier.v51-category-heading>.v51-top-category{top:7px!important;left:16px!important;height:20px!important;line-height:20px!important}}
 
 /* Independent visibility stays reachable when either column is hidden. */
-body.ve-host .ve-panel-visibility{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:2100;display:flex;gap:4px}
+body.ve-host .ve-panel-visibility{position:static;display:flex;flex-wrap:wrap;gap:4px;padding:4px 0;border-top:1px solid #40617a}
 body.ve-host .ve-panel-visibility button{position:static!important;height:34px;min-height:34px;min-width:0;padding:4px 8px;font:600 12px system-ui;border:1px solid #6c9bb4;border-radius:6px;background:#19374a;color:#fff;cursor:pointer}
 body.ve-host .ve-panel-visibility button[aria-pressed=false]{background:#102334;color:#a6bbc9}
 body.ve-host.ve-inspector-hidden .ve-host-layout>#host-side,
 body.ve-host.ve-structure-hidden .ve-host-layout>.v51-structure-column,
 body.ve-host.ve-structure-hidden .v51-persistent-tree{display:none!important}
 body.ve-host.ve-inspector-hidden.ve-panel-bottom .ve-host-layout>.v51-structure-column{flex:0 0 40%;width:100%;height:40%;order:2}
+
+body.ve-host .ve-panel-visibility[hidden],body.ve-host #host-panels-restore[hidden]{display:none!important}
+body.ve-host #host-panels-restore{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:2100;height:34px;padding:4px 10px;font:600 12px system-ui;border:1px solid #6c9bb4;border-radius:6px;background:#19374a;color:#fff;cursor:pointer}
