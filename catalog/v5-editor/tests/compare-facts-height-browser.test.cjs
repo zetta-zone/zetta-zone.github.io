@@ -7,9 +7,9 @@ const context=await browser.newContext({viewport:{width:config.width,height:conf
 await page.goto(`http://127.0.0.1:${server.address().port}/catalog/v5-editor/editor.html?project=hashgarden-test-02&view=detail&device=${config.device}`);
 await page.waitForFunction(()=>window.V5EditorHost?.selection().length>0);
 const frame=page.frameLocator('#host-preview');
-async function check(){await frame.locator('.passport').evaluate(n=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));const g=await frame.locator('#hero>.passport').evaluate(n=>{const f=n.querySelector('.quick-facts').getBoundingClientRect(),c=n.querySelector('.compare-button').getBoundingClientRect();return {top:f.top-c.top,bottom:f.bottom-c.bottom,height:f.height,button:c.height}});assert.ok(Math.abs(g.top)<1&&Math.abs(g.bottom)<1,JSON.stringify({config,g}));}
+async function check(){await frame.locator('.passport').evaluate(n=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));const g=await frame.locator('#hero>.passport').evaluate(n=>{const f=n.querySelector('.quick-facts').getBoundingClientRect(),c=n.querySelector('.compare-button').getBoundingClientRect();const r=n.querySelector('.registration').getBoundingClientRect();return {top:f.top-c.top,registration:r.height,button:c.height,line:getComputedStyle(n.querySelector('.quick-facts dd')).lineHeight}});assert.ok(Math.abs(g.top)<1&&Math.abs(g.registration-g.button)<1,JSON.stringify({config,g}));}
 await check();await frame.locator('.quick-facts').evaluate(n=>{n.style.setProperty('line-height','2.1','important')});await check();
-console.log('PASS matching comparison/facts bounds',JSON.stringify(config));
+console.log('PASS registration/comparison heights and compact facts',JSON.stringify(config));
 if(config.device==='desktop'&&process.env.EDITOR_SCREENSHOT)await page.screenshot({path:process.env.EDITOR_SCREENSHOT});await context.close();
 }
 }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

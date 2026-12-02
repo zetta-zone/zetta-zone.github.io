@@ -238,9 +238,19 @@ body:not(.section-mode) #hero.subterra-tablet-portrait>.passport>.primary-action
  bottom:calc(100% + 25px + (44px - var(--subterra-info-control-height,44px)) / 2);
 }
 
-/* Comparison and the three facts share their upper/lower edges. */
+/* Comparison shares the registration button height. */
 .dossier #hero.subterra-hero-wide .passport>.quick-facts:not([hidden]) + .primary-actions>.compare-button{
  top:var(--subterra-compare-top,auto)!important;bottom:auto!important;
  height:var(--subterra-compare-height,56px)!important;block-size:var(--subterra-compare-height,56px)!important;
  box-sizing:border-box;
 }
+
+#hero.subterra-hero-wide .passport>.quick-facts{
+ display:grid!important;align-content:center!important;row-gap:0!important;
+ min-height:var(--subterra-registration-height,84px)!important;line-height:1.05!important;
+}
+#hero.subterra-hero-wide .passport>.quick-facts>div{margin-block:0!important;padding-block:0!important;line-height:1.05!important}
+#hero.subterra-hero-wide .passport>.quick-facts :is(dt,dd){margin-block:0!important;line-height:1.05!important}
+
+.dossier #hero.subterra-hero-wide .primary-actions>.compare-button{align-items:center!important;justify-items:center!important;padding:0!important}
+#hero.subterra-hero-wide .primary-actions>.compare-button::before{width:40px;height:34px;margin:0;align-self:center;justify-self:center}
