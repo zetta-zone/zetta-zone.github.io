@@ -22,12 +22,13 @@ for(const [device,width]of Object.entries({desktop:1440,tablet:768,phone:390})){
  }
  await page.close();
 }
-const p=await browser.newPage();await p.goto(b+'detail.html?project=hashgarden-test-03');await p.waitForTimeout(500);await p.locator('#slide-next').click();assert.match(await p.locator('#slide-count').innerText(),/02/);await p.locator('.expand-image').click();assert(await p.locator('#lightbox').isVisible());await p.locator('#lightbox-close').click();console.log('PASS gallery next/lightbox');
+const p=await browser.newPage();p.on('pageerror',e=>errors.push(e.stack));await p.goto(b+'detail.html?project=hashgarden-test-03');await p.waitForTimeout(500);await p.locator('#slide-next').click();assert.match(await p.locator('#slide-count').innerText(),/02/);await p.locator('.expand-image').click();assert(await p.locator('#lightbox').isVisible());await p.locator('#lightbox-close').click();console.log('PASS gallery next/lightbox');
 await p.locator('.ratings [data-dialog=editorial]').click();assert((await p.locator('#dialog-content').innerText()).includes('Подтвержденность выплат: 10/10'));console.log('PASS six PDF ratings');
 await p.locator('#dialog-close').click();
 await p.evaluate(()=>{localStorage.setItem('zz-v5-editor-project-data-51',JSON.stringify({'hashgarden-test-02':{fields:{name:'OWNER TEST2'}},'hashgarden-test-03':{fields:{short:'OWNER TEST3'}}}));localStorage.setItem('owner-unrelated','keep')});
 const stored=await p.evaluate(()=>localStorage.getItem('zz-v5-editor-project-data-51'));
 await p.reload();assert.equal(await p.evaluate(()=>V4GetProject('hashgarden-test-03').short),'OWNER TEST3');assert.equal(await p.evaluate(()=>V4GetProject('hashgarden-test-02').name),'OWNER TEST2');assert.equal(await p.evaluate(()=>localStorage.getItem('zz-v5-editor-project-data-51')),stored);assert.equal(await p.evaluate(()=>localStorage.getItem('owner-unrelated')),'keep');console.log('PASS local owner overrides and storage preserved');
 await p.evaluate(()=>dispatchEvent(new Event('v5:theme')));await p.waitForTimeout(100);assert((await p.locator('.ratings [data-dialog=editorial] strong').innerText()).includes('/10'));console.log('PASS score remains /10 after theme event');
+for(const width of [390,768,1440]){await p.setViewportSize({width,height:1000});await p.waitForTimeout(100);assert((await p.locator('.ratings [data-dialog=editorial] strong').textContent()).includes('/10'))}console.log('PASS resize phone/tablet/desktop without reload');
 assert.deepEqual(errors,[]);console.log('PASS no JavaScript errors');
 }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});
