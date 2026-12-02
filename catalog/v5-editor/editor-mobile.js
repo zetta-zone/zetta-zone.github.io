@@ -47,7 +47,7 @@ phoneDock.type='button';
 phoneDock.onclick=()=>{window.V5EditorHost.dock();updatePhoneDock()};
 function updatePhoneDock(){phoneDock.textContent=window.V5EditorHost.currentDock()==='right'?'Панель слева':'Панель справа'}
 phoneSettings.append(phoneDock);
-const hideButton=button('Скрыть','Скрыть панель редактора',()=>{state.hidden=true;phoneSettingsOpen=false;apply();open.focus()});hideButton.className='ve-panel-hide';
+const hideButton=button('Скрыть','Скрыть панель редактора',()=>{state.hidden=true;phoneSettingsOpen=false;apply();restorePanels.focus()});hideButton.className='ve-panel-hide';
 const open=document.createElement('button');open.id='host-panel-open';open.textContent='✎ Редактировать';open.title='Открыть панель редактора';open.setAttribute('aria-label',open.title);open.setAttribute('aria-controls','host-side');open.onclick=()=>{const show=state.hidden||(state.structureHidden&&state.inspectorHidden);state.hidden=!show;if(show){state.structureHidden=false;state.inspectorHidden=false}phoneSettingsOpen=false;apply()};
 const visibility=document.createElement('div');visibility.className='ve-panel-visibility';visibility.setAttribute('aria-label','Видимость панелей редактора');
 function togglePanel(field){
@@ -56,7 +56,9 @@ function togglePanel(field){
 }
 const structureToggle=button('Структура','Скрыть панель структуры',()=>togglePanel('structureHidden'),visibility);
 const inspectorToggle=button('Настройки','Скрыть панель настроек',()=>togglePanel('inspectorHidden'),visibility);
-visibility.append(open);body.append(visibility);
+visibility.append(open);visibility.hidden=true;body.append(visibility);
+const restorePanels=document.createElement('button');restorePanels.id='host-panels-restore';restorePanels.type='button';restorePanels.textContent='Вернуть панели';restorePanels.hidden=true;
+restorePanels.onclick=()=>{if(state.hidden){state.structureHidden=false;state.inspectorHidden=false}state.hidden=false;state.inspectorHidden=false;phoneMenuCollapsed=false;apply()};body.append(restorePanels);
 const splitter=document.createElement('div');splitter.className='ve-panel-divider';splitter.setAttribute('role','separator');splitter.tabIndex=0;splitter.title='Потяните границу, чтобы изменить размер панели';splitter.setAttribute('aria-label','Изменить ширину или высоту панели редактора');
 function minWidth(){return Math.min(.55,Math.max(.15,245/Math.max(1,layout.clientWidth)))}
 function persist(){try{localStorage.setItem(storage,JSON.stringify(state))}catch{}}
@@ -73,6 +75,9 @@ function apply(){
  body.classList.toggle('ve-controls-compact',isPhone||!!state.compactControls);
  body.classList.toggle('ve-phone-view-open',showSettings);
  phoneSettings.hidden=!showSettings;
+ visibility.hidden=!phoneMenu||phoneMenuCollapsed;
+ restorePanels.hidden=!(state.hidden||state.inspectorHidden);
+ restorePanels.textContent=state.hidden?'Вернуть панели':'Вернуть настройки';
  phoneDock.hidden=vertical;
  if(phoneMenu){
   const {commands,context,views,toggle,pin}=phoneMenu;
@@ -170,7 +175,7 @@ function mountPhoneToolbar(panel){
  const views=scrollRow('Вид, проект, устройство и масштаб. Прокрутка влево и вправо','ve-phone-scroll');
  views.append(viewLabel,project,deviceLabel,zoomLabel);
  context.append(views,settings);
- toolbar.append(primary,context);
+ toolbar.append(primary,context,visibility);
 
  quick.parentElement.querySelector('.ve-tabs')?.after(quick);
  const inspector=document.createElement('div');
@@ -196,6 +201,7 @@ window.V5EditorHost.unmountPhoneToolbar=()=>{
  if(!phoneMenuCollapsed)phoneToolbarScroll=[phoneMenu.commands.scrollLeft,phoneMenu.views.scrollLeft];
  bar.append(catalogLink,viewLabel,deviceLabel,fitButton,zoomLabel,settings,expand,hideButton);
  phoneSettings.remove();
+ visibility.hidden=true;body.append(visibility);
  phoneMenu=null;
 };
 function mount(){
