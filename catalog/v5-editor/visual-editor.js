@@ -10,6 +10,14 @@ if((host||params.has('ve-template-render'))&&renderView!=='detail'){window.V5Cat
 if(host||params.has('ve-template-render'))document.body.classList.add('ve-preview');
 if(!root){const a=document.createElement('a');a.href='editor.html?project=hashgarden-demo&release='+encodeURIComponent(S.build);a.className='ve-launch';a.textContent='Визуальный редактор';document.body.append(a);return}
 const close=document.querySelector('.close-card');if(close)(host||params.has('ve-template-render')?document.body:root).append(close);
+// Reparent after painting so existing saved node identities remain valid.
+const category=renderView==='detail'?root.querySelector('.identity .eyebrow'):null;
+function arrangeCategory(){
+ if(!category)return;
+ root.classList.add('v51-category-heading');category.classList.add('v51-top-category');
+ root.prepend(category);if(close)root.append(close);
+}
+
 const project=new URLSearchParams(location.search).get('project')||'hashgarden-demo',key=S.key(view,device,project);
 const M=window.V51Model;
 const nodes=new Map(),ids=new WeakMap(),original=new Map();
@@ -42,7 +50,7 @@ if(state.geometryRoles){const consumed=new Set(),counts=new Map();for(const n of
 M.context={project,layout:state};M.applyData(state.sharedData||{});host?.setCommon(state.sharedData||{});M.paintData(root,V4GetProject(project),bindings,state.sharedData||{},state);for(const [id,n]of nodes)if(n!==root&&!root.contains(n))nodes.delete(id);register(root,root.id?'id:'+root.id:'id:ve-card');for(const [n,b]of M.bind(root,V4GetProject(project),view,nodes))if(!bindings.has(n))bindings.set(n,b);S.additions(root,state,nodes,register);for(const [n,b]of M.bind(root,V4GetProject(project),view,nodes))if(!bindings.has(n))bindings.set(n,b);M.paintBindings(root,V4GetProject(project),bindings,state.sharedData);if(!nodes.has(selected))selected=ids.get(root);syncChoices();const v=palettes[state.palette];if(v)for(const [id,n]of nodes){const set=(k,x)=>n.style.setProperty(k,x,'important');if(n===root||n.matches('.content-section,.passport')){set('background-color',v[0]);set('background-image','none')}if(n.matches('h1,h2,h3,p,span,small,b,strong,dt,dd'))set('color',v[1]);if(n.matches('button,.verification')){set('background-color',v[2]);set('border-color',v[2])}}for(const m of state.moves)move(m);window.V5MovePresentation.apply(root,state,nodes);for(const [id,v]of Object.entries(state.styles)){const n=nodes.get(id);if(!n)continue;for(const [k,x]of Object.entries(v))S.setStyle(n,k,x)}
 for(const [id,v]of Object.entries(state.hidden))if(nodes.has(id))nodes.get(id).hidden=v;
 for(const [id,v]of Object.entries(state.content[project]||{})){const n=nodes.get(id);if(!n)continue;if(v.text){n.setAttribute('data-preserve-content','');const ts=[...n.childNodes].filter(t=>t.nodeType===3);v.text.forEach((x,i)=>{if(ts[i])ts[i].textContent=x;else n.append(document.createTextNode(x))})}if(v.src!==undefined)S.asset(n,v.src);if(v.href!==undefined)n.setAttribute('href',v.href)}
-for(const [id,styles]of Object.entries(state.styles))if(nodes.has(id))M.style(nodes.get(id),styles);for(const [id,v]of Object.entries(state.removed||{}))if(v&&nodes.has(id))nodes.get(id).hidden=true;v51?.applyFormats();M.paintBindings(root,V4GetProject(project),bindings,state.sharedData);S.backgrounds(root,state.styles,nodes);M.paintAppearance(root,V4GetProject(project),bindings,state,nodes);for(const [id,n]of nodes)n.classList.toggle('ve-selected',editing&&!host&&id===selected);S.tooltips(root,state,nodes);S.cardLayout(root,state);S.fitCardLayouts();window.V5CssImport.paint(state,nodes);for(const [id,v]of Object.entries(state.deleted||{}))if(v&&nodes.get(id)!==root)nodes.get(id)?.remove();if(!root.contains(nodes.get(selected)))selected=ids.get(root);syncChoices();refresh();dispatchEvent(new Event('v5:editor-apply'));requestAnimationFrame(()=>window.V5Catalog?.refit?.())}
+for(const [id,styles]of Object.entries(state.styles))if(nodes.has(id))M.style(nodes.get(id),styles);for(const [id,v]of Object.entries(state.removed||{}))if(v&&nodes.has(id))nodes.get(id).hidden=true;v51?.applyFormats();M.paintBindings(root,V4GetProject(project),bindings,state.sharedData);S.backgrounds(root,state.styles,nodes);M.paintAppearance(root,V4GetProject(project),bindings,state,nodes);for(const [id,n]of nodes)n.classList.toggle('ve-selected',editing&&!host&&id===selected);S.tooltips(root,state,nodes);S.cardLayout(root,state);S.fitCardLayouts();window.V5CssImport.paint(state,nodes);for(const [id,v]of Object.entries(state.deleted||{}))if(v&&nodes.get(id)!==root)nodes.get(id)?.remove();if(!root.contains(nodes.get(selected)))selected=ids.get(root);arrangeCategory();syncChoices();refresh();dispatchEvent(new Event('v5:editor-apply'));requestAnimationFrame(()=>window.V5Catalog?.refit?.())}
 function change(fn,group='',name='Изменение элемента'){const next=clone(state);try{fn(next);for(const m of next.moves.slice(state.moves.length)){const n=nodes.get(m.id);if(n){next.movePresentation||={};const captured=window.V5MovePresentation.capture(n,nodes);for(const [id,presentation]of Object.entries(captured))next.movePresentation[id]||=presentation;}}next.styles=A.styleMap(next.styles,A.geometryKeys);next.palette='';next.themeStyles=null;const checked=valid(next),prev=state;state=checked;for(const [id,values]of Object.entries({...prev.styles,...checked.styles}))for(const k of A.geometryKeys)if(prev.styles[id]?.[k]!==checked.styles[id]?.[k])lastProperty={id,key:k};try{apply()}catch(e){state=prev;apply();throw e}if(!group||lastGroup!==group){past.push(clone(prev));historyNames.push(name);if(past.length>100){past.shift();historyNames.shift()}}lastGroup=group;clearTimeout(groupTimer);groupTimer=setTimeout(()=>lastGroup='',800);future=[];futureNames=[];refresh();status('Изменения применены. Нажмите «Сохранить».');return true}catch(e){status(e.message);return false}}
 const panel=document.createElement('aside');panel.className='ve-panel';panel.dataset.preserveContent='';panel.hidden=true;panel.setAttribute('aria-label','Визуальный редактор');
 // Names describe schema roles, never project copy or sibling positions.
@@ -262,14 +270,14 @@ const originalImageChange=$('#ve-image').onchange;$('#ve-image').onchange=async 
  if(host){
  const doc=parent.document,column=doc.createElement('aside');column.className='ve-panel v51-structure-column';column.setAttribute('aria-label','Постоянная структура карточки');doc.querySelector('.v51-structure-column')?.remove();doc.querySelector('.ve-host-layout').append(column);
  const placeTree=()=>{
-  const wide=parent.innerWidth>=1100&&!doc.body.matches('.ve-phone,.ve-panel-bottom');
+  const wide=(parent.innerWidth>=1100&&!doc.body.matches('.ve-phone,.ve-panel-bottom'))||doc.body.matches('.ve-inspector-hidden:not(.ve-structure-hidden):not(.ve-panel-hidden)');
   const destination=wide?column:treeGroup;
   if(treeBox.parentNode!==destination)destination.append(treeBox);
   treeGroup.hidden=wide;
   column.hidden=!wide;
   host.previewChanged?.();
  };
- placeTree();parent.addEventListener('resize',placeTree);addEventListener('pagehide',()=>{parent.removeEventListener('resize',placeTree);column.remove()},{once:true});
+ placeTree();parent.addEventListener('resize',placeTree);parent.addEventListener('ve:panels-changed',placeTree);addEventListener('pagehide',()=>{parent.removeEventListener('resize',placeTree);parent.removeEventListener('ve:panels-changed',placeTree);column.remove()},{once:true});
 }
 const treeTab=panel.querySelector('[data-pane-tab="blocks"]');treeTab.textContent='Структура';panel.querySelector('[data-pane-tab="content"]').textContent='Элемент';
  const canDelete=n=>!!n&&n!==root&&!blocked(n);

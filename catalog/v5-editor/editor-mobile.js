@@ -6,7 +6,7 @@ const hasTouch=()=>touch.matches||navigator.maxTouchPoints>0;
 const phone=()=>innerWidth<600||(hasTouch()&&Math.min(screen.width,screen.height)<600);
 const tablet=()=>hasTouch()&&!phone()&&innerWidth>=700;
 const bottom=()=>portrait.matches&&(phone()||(hasTouch()&&!tablet()));
-const storage='zz-v5-editor-panel-v1';let state={hidden:false,height:.25,width:.26,expanded:false,compactControls:true};
+const storage='zz-v5-editor-panel-v1';let state={hidden:false,structureHidden:false,inspectorHidden:false,height:.25,width:.26,expanded:false,compactControls:true};
 try{const saved=localStorage.getItem(storage);if(saved)Object.assign(state,JSON.parse(saved));}catch{}
 state.height=Math.min(.85,Math.max(.2,Number(state.height)||.25));state.width=Math.min(.58,Math.max(.15,Number(state.width)||.26));
 let phoneSettingsOpen=false,phoneMenuCollapsed=false,phoneMenu=null;
@@ -48,7 +48,15 @@ phoneDock.onclick=()=>{window.V5EditorHost.dock();updatePhoneDock()};
 function updatePhoneDock(){phoneDock.textContent=window.V5EditorHost.currentDock()==='right'?'Панель слева':'Панель справа'}
 phoneSettings.append(phoneDock);
 const hideButton=button('Скрыть','Скрыть панель редактора',()=>{state.hidden=true;phoneSettingsOpen=false;apply();open.focus()});hideButton.className='ve-panel-hide';
-const open=document.createElement('button');open.id='host-panel-open';open.textContent='✎ Редактировать';open.title='Открыть панель редактора';open.setAttribute('aria-label',open.title);open.setAttribute('aria-controls','host-side');open.onclick=()=>{state.hidden=false;apply();(phoneMenu?.save||bar.querySelector('button')).focus({preventScroll:true})};document.querySelector('.ve-host-top').append(open);
+const open=document.createElement('button');open.id='host-panel-open';open.textContent='✎ Редактировать';open.title='Открыть панель редактора';open.setAttribute('aria-label',open.title);open.setAttribute('aria-controls','host-side');open.onclick=()=>{const show=state.hidden||(state.structureHidden&&state.inspectorHidden);state.hidden=!show;if(show){state.structureHidden=false;state.inspectorHidden=false}phoneSettingsOpen=false;apply()};
+const visibility=document.createElement('div');visibility.className='ve-panel-visibility';visibility.setAttribute('aria-label','Видимость панелей редактора');
+function togglePanel(field){
+ if(state.hidden){state.hidden=false;state.structureHidden=true;state.inspectorHidden=true}
+ state[field]=!state[field];apply();
+}
+const structureToggle=button('Структура','Скрыть панель структуры',()=>togglePanel('structureHidden'),visibility);
+const inspectorToggle=button('Настройки','Скрыть панель настроек',()=>togglePanel('inspectorHidden'),visibility);
+visibility.append(open);body.append(visibility);
 const splitter=document.createElement('div');splitter.className='ve-panel-divider';splitter.setAttribute('role','separator');splitter.tabIndex=0;splitter.title='Потяните границу, чтобы изменить размер панели';splitter.setAttribute('aria-label','Изменить ширину или высоту панели редактора');
 function minWidth(){return Math.min(.55,Math.max(.15,245/Math.max(1,layout.clientWidth)))}
 function persist(){try{localStorage.setItem(storage,JSON.stringify(state))}catch{}}
@@ -59,6 +67,8 @@ function apply(){
  body.classList.toggle('ve-tablet',isTablet);
  if(isTablet)state.width=Math.min(.38,Math.max(minWidth(),state.width));
  body.classList.toggle('ve-panel-hidden',!!state.hidden);
+ body.classList.toggle('ve-structure-hidden',!!state.structureHidden);
+ body.classList.toggle('ve-inspector-hidden',!!state.inspectorHidden);
  body.classList.toggle('ve-panel-bottom',vertical);
  body.classList.toggle('ve-controls-compact',isPhone||!!state.compactControls);
  body.classList.toggle('ve-phone-view-open',showSettings);
@@ -89,12 +99,20 @@ function apply(){
  }
  settings.setAttribute('aria-label',showSettings?'Закрыть настройки редактора':phoneMenu?'Настройки редактора':'Вид и масштаб карточки');
  settings.setAttribute('aria-expanded',String(phoneMenu?showSettings:!state.compactControls));
- side.inert=!!state.hidden;
- side.setAttribute('aria-hidden',String(!!state.hidden));
- open.hidden=!state.hidden;
- open.setAttribute('aria-expanded',String(!state.hidden));
+ side.inert=!!(state.hidden||state.inspectorHidden);
+ side.setAttribute('aria-hidden',String(side.inert));
+ open.hidden=false;
+ open.textContent=state.hidden||(state.structureHidden&&state.inspectorHidden)?'Вернуть панели':'Скрыть панели';
+ for(const [control,field,label] of [[structureToggle,'structureHidden','структуры'],[inspectorToggle,'inspectorHidden','настроек']]){
+ const shown=!state.hidden&&!state[field];control.setAttribute('aria-pressed',String(shown));control.title=(shown?'Скрыть':'Вернуть')+' панель '+label;control.setAttribute('aria-label',control.title)
+ }
+ open.title=open.textContent;
+ open.setAttribute('aria-label',open.title);
+ const tree=layout.querySelector('.v51-structure-column');
+ if(tree){tree.inert=!!(state.hidden||state.structureHidden);tree.setAttribute('aria-hidden',String(tree.inert))}
+ open.setAttribute('aria-expanded',String(!state.hidden&&!(state.structureHidden&&state.inspectorHidden)));
  expand.setAttribute('aria-expanded',String(!!state.expanded));
- splitter.hidden=!!state.hidden;
+ splitter.hidden=!!(state.hidden||state.inspectorHidden);
  splitter.setAttribute('aria-orientation',vertical?'horizontal':'vertical');
  splitter.setAttribute('aria-valuemin',String(vertical?20:Math.round(minWidth()*100)));
  splitter.setAttribute('aria-valuemax',String(vertical?85:isTablet?38:58));
@@ -103,6 +121,7 @@ function apply(){
  layout.style.setProperty('--panel-height',height*100+'%');
  layout.style.setProperty('--panel-width',state.width*100+'%');
  persist();
+ dispatchEvent(new Event('ve:panels-changed'));
 }
 function scrollRow(name,className){
  const row=document.createElement('div');
