@@ -1,0 +1,23 @@
+/* Only the existing Test 3. No gallery selectors or shared project rules. */
+[data-project="hashgarden-test-03"] {--green:#f7a928;--mint:#f7a928;--blue:#f7a928;--ink:#f8f1e5;--txt:#f8f1e5;--paper:#17130f;--panel:#17130f;--soft:#231c15;--line:#4d4032;--border:#4d4032;--muted:#bdae99;font-family:"Trebuchet MS","Segoe UI",sans-serif;}
+[data-project="hashgarden-test-03"] .content-section,
+[data-project="hashgarden-test-03"] .passport,
+[data-project="hashgarden-test-03"] .aside-note {background:#17130f;color:#f8f1e5;border-color:#4d4032;}
+[data-project="hashgarden-test-03"] .section-no,
+[data-project="hashgarden-test-03"] .step>span,
+[data-project="hashgarden-test-03"] .feature-icon {color:#f7a928;}
+[data-project="hashgarden-test-03"] .test3-proof {background:#2c2114;border-color:#a66a27;color:#f8f1e5;}
+[data-project="hashgarden-test-03"] .overview-metrics span {white-space:normal;line-height:1.35;}
+[data-project="hashgarden-test-03"] .overview-metrics strong {font-variant-numeric:tabular-nums;}
+[data-project="hashgarden-test-03"] .overview-metrics>div {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-width:0;}
+[data-project="hashgarden-test-03"] .overview-metrics>div>strong {display:block;white-space:nowrap;width:auto;}
+[data-project="hashgarden-test-03"] .overview-metrics>div>span {position:static;display:block;width:auto;max-width:100%;}
+#top[data-project="hashgarden-test-03"] .overview-metrics>div {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;}
+#top[data-project="hashgarden-test-03"] .overview-metrics>div>span {max-width:100%;position:static;}
+#top[data-project="hashgarden-test-03"] .primary {background:#f7a928;color:#1b1308;}
+[data-project="hashgarden-test-03"] .primary {background:#f7a928;color:#1b1308;}
+[data-project="hashgarden-test-03"] .compact-ratings strong {font-size:clamp(13px,1.3vw,20px);white-space:nowrap;}
+[data-project="hashgarden-test-03"] .preview-description {overflow-wrap:anywhere;}
+[data-project="hashgarden-test-03"] .test3-feature-symbol {display:block;font-size:26px;line-height:1.2;color:#f7a928;}
+@media(max-width:700px){[data-project="hashgarden-test-03"] .overview-metrics {min-width:0;}[data-project="hashgarden-test-03"] .overview-metrics strong {font-size:15px;}[data-project="hashgarden-test-03"] .overview-metrics span {font-size:10px;}[data-project="hashgarden-test-03"] .ratings strong {font-size:23px;}[data-project="hashgarden-test-03"] .mobile-rating strong {font-size:15px;}}
+@media(max-width:700px){[data-project="hashgarden-test-03"] .passport .ratings {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));}}
