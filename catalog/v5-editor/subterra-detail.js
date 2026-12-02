@@ -16,7 +16,7 @@ if((params.get('ve-view')||'detail')==='detail'&&['desktop','tablet'].includes(d
   const scale=compareActions.offsetWidth?a.width/compareActions.offsetWidth:1;
   if(!scale||!f.height)return;
   compareActions.style.setProperty('--subterra-compare-top',(f.top-a.top)/scale+'px');
-  const height=r.height/scale;
+  const height=r.height/scale*.8;
   if(height){compareActions.style.setProperty('--subterra-compare-height',height+'px');facts.style.setProperty('--subterra-registration-height',height+'px')}
  }
  const compareSize=new ResizeObserver(fitCompare);
