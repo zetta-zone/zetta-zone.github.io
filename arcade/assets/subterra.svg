@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="250" viewBox="0 0 300 250" role="img" aria-label="Subterra — mine crypto for free">
+<clipPath id="f"><rect width="300" height="250" rx="4"/></clipPath>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#2a2018"/><stop offset=".55" stop-color="#140f0b"/><stop offset="1" stop-color="#080604"/></linearGradient>
+<radialGradient id="warm"><stop offset="0" stop-color="#ffc04d" stop-opacity=".3"/><stop offset=".45" stop-color="#ffc04d" stop-opacity=".08"/><stop offset="1" stop-color="#ffc04d" stop-opacity="0"/></radialGradient>
+<radialGradient id="cool"><stop offset="0" stop-color="#ffc785" stop-opacity=".13"/><stop offset="1" stop-color="#ffc785" stop-opacity="0"/></radialGradient>
+<linearGradient id="wl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6d50"/><stop offset="1" stop-color="#5a4634"/></linearGradient>
+<linearGradient id="wr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#5f4a37"/><stop offset="1" stop-color="#3b2e22"/></linearGradient>
+<linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3d414c"/><stop offset="1" stop-color="#22242b"/></linearGradient>
+<radialGradient id="lt"><stop offset="0" stop-color="#ffc785" stop-opacity=".75"/><stop offset="1" stop-color="#ffc785" stop-opacity="0"/></radialGradient>
+<clipPath id="tw"><path d="M3.4 1H20.6A2.4 2.4 0 0 1 23 3.4V20.6A2.4 2.4 0 0 1 20.6 23H3.4A2.4 2.4 0 0 1 1 20.6V3.4A2.4 2.4 0 0 1 3.4 1Z"/></clipPath>
+<radialGradient id="vig" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+<radialGradient id="shd"><stop offset="0" stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f1e7d6"/><stop offset=".55" stop-color="#b6c2d1"/><stop offset="1" stop-color="#8ea0b4"/></linearGradient>
+<linearGradient id="seam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7a928" stop-opacity="0"/><stop offset=".5" stop-color="#f7d27a" stop-opacity=".95"/><stop offset="1" stop-color="#f7a928" stop-opacity="0"/></linearGradient>
+<linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#f9b233"/><stop offset="1" stop-color="#f7a928"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="he" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#a4ebd1"/><stop offset=".5" stop-color="#34d399"/><stop offset="1" stop-color="#1f7056"/></linearGradient><radialGradient id="re"><stop offset=".3" stop-color="#34d399" stop-opacity=".42"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient><linearGradient id="ha" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#b0ddff"/><stop offset=".5" stop-color="#4fb4ff"/><stop offset="1" stop-color="#2d6089"/></linearGradient><radialGradient id="ra"><stop offset=".3" stop-color="#4fb4ff" stop-opacity=".42"/><stop offset="1" stop-color="#4fb4ff" stop-opacity="0"/></radialGradient><linearGradient id="hv" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#dccbff"/><stop offset=".5" stop-color="#b18cff"/><stop offset="1" stop-color="#5e4c89"/></linearGradient><radialGradient id="rv"><stop offset=".3" stop-color="#b18cff" stop-opacity=".42"/><stop offset="1" stop-color="#b18cff" stop-opacity="0"/></radialGradient><linearGradient id="hg" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fbe4b1"/><stop offset=".5" stop-color="#f5c451"/><stop offset="1" stop-color="#806832"/></linearGradient><radialGradient id="rg"><stop offset=".3" stop-color="#f5c451" stop-opacity=".42"/><stop offset="1" stop-color="#f5c451" stop-opacity="0"/></radialGradient>
+<g id="gem"><path d="M12 2.5L19 12L12 21.5L5 12Z" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"/><g stroke="none"><path d="M5 12L12 2.5L12 8.01L9.06 12Z" fill="#fff" opacity=".42"/><path d="M12 2.5L19 12L14.94 12L12 8.01Z" fill="#fff" opacity=".2"/><path d="M12 21.5L5 12L9.06 12L12 15.99Z" fill="#05070b" opacity=".2"/><path d="M19 12L12 21.5L12 15.99L14.94 12Z" fill="#05070b" opacity=".42"/><path d="M12 8.01L14.94 12L12 15.99L9.06 12Z" fill="#fff" opacity=".16"/></g></g>
+</defs><style>
+.sp{transform-box:fill-box;transform-origin:center;animation:sp 3.4s linear infinite}
+.gw{animation:br 2.6s ease-in-out infinite}
+.hl{animation:br 4s ease-in-out infinite}
+.ld{animation:fl 1.7s linear infinite}
+.sh{animation:sh 5s ease-in-out infinite}
+.sw{animation:sw 7s ease-in-out infinite}
+.mt{opacity:0;animation:mt 3.8s ease-out infinite}
+.tw{transform-box:fill-box;transform-origin:center;animation:tw 3.2s ease-in-out infinite}
+.cn{transform-box:fill-box;transform-origin:center;animation:cn 2.2s linear infinite}
+@keyframes cn{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes br{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes fl{0%,36%,46%,68%,76%,100%{opacity:1}40%,43%{opacity:.2}71%,73%{opacity:.45}}
+@keyframes sh{0%{transform:translateX(0)}24%,100%{transform:translateX(var(--r))}}
+@keyframes sw{0%{transform:translateX(0);opacity:0}4%{opacity:1}26%{transform:translateX(38px);opacity:1}30%,100%{transform:translateX(38px);opacity:0}}
+@keyframes mt{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(var(--d));opacity:0}}
+@keyframes tw{0%,100%{transform:scale(.55);opacity:.5}50%{transform:scale(1.1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.sp,.gw,.hl,.ld,.sh,.sw,.mt,.tw,.cn{animation:none}.sh,.sw{opacity:0}}
+</style><g clip-path="url(#f)"><rect width="300" height="250" fill="url(#bg)"/>
+<circle cx="250" cy="30" r="160" fill="url(#cool)"/>
+<path d="M0 180L300 75V130L0 235Z" fill="#fff" opacity=".022"/><path d="M0 180L300 75" stroke="#fff" stroke-opacity=".05"/>
+<path d="M22.42 46.47h0M9.25 27.19h0M278.14 15.06h0M82.83 39.51h0M84.2 79.29h0M133.45 106.59h0M215.72 40.91h0M167.58 159.21h0" stroke="#f7a928" stroke-width="1.4" stroke-linecap="round" opacity=".35"/>
+<path d="M142.99 129.42h0M185.84 85.84h0M297.32 169.85h0M218.08 167.13h0M268.14 42.46h0M79.41 231.52h0M238.16 92.54h0M169.18 247.82h0" stroke="#f1e7d6" stroke-width="1.2" stroke-linecap="round" opacity=".18"/><use href="#gem" transform="translate(80.5 21.5) scale(.292)" fill="url(#hg)" stroke="#f5c451"/><path d="M84 22.94Q84 23.61 84.67 23.61Q84 23.61 84 24.29Q84 23.61 83.33 23.61Q84 23.61 84 22.94Z" fill="#fff"/><use href="#gem" transform="translate(212.5 21.5) scale(.292)" fill="url(#hg)" stroke="#f5c451"/><path d="M216 22.94Q216 23.61 216.67 23.61Q216 23.61 216 24.29Q216 23.61 215.33 23.61Q216 23.61 216 22.94Z" fill="#fff"/><circle cx="150" cy="88" r="92.4" fill="url(#warm)" class="hl"/>
+<circle cx="72" cy="66" r="10.8" fill="url(#rg)"/><use href="#gem" transform="translate(63 57) scale(.75)" fill="url(#hg)" stroke="#f5c451"/><path d="M72 60.71Q72 62.44 73.72 62.44Q72 62.44 72 64.16Q72 62.44 70.28 62.44Q72 62.44 72 60.71Z" fill="#fff" class="tw" style="animation-delay:0s"/><circle cx="224" cy="58" r="8.4" fill="url(#ra)"/><use href="#gem" transform="translate(217 51) scale(.583)" fill="url(#ha)" stroke="#4fb4ff"/><path d="M224 54.35Q224 55.23 224.88 55.23Q224 55.23 224 56.1Q224 55.23 223.13 55.23Q224 55.23 224 54.35Z" fill="#fff" class="tw" style="animation-delay:-.8s"/><circle cx="230" cy="108" r="7.2" fill="url(#rv)"/><use href="#gem" transform="translate(224 102) scale(.5)" fill="url(#hv)" stroke="#b18cff"/><path d="M230 104.68Q230 105.63 230.95 105.63Q230 105.63 230 106.58Q230 105.63 229.05 105.63Q230 105.63 230 104.68Z" fill="#fff" class="tw" style="animation-delay:-1.6s"/><circle cx="78" cy="114" r="6.6" fill="url(#re)"/><use href="#gem" transform="translate(72.5 108.5) scale(.458)" fill="url(#he)" stroke="#34d399"/>
+<g transform="translate(106 44) scale(3.667)"><g clip-path="url(#tw)">
+<path d="M1 1H23L15.4 9.6H8.6Z" fill="#241b13"/>
+<path d="M1 1L8.6 9.6V15.4L1 23Z" fill="url(#wl)"/>
+<path d="M23 1V23L15.4 15.4V9.6Z" fill="url(#wr)"/>
+<path d="M1 23L8.6 15.4H15.4L23 23Z" fill="url(#fl)"/>
+<rect x="8.6" y="9.6" width="6.8" height="5.8" fill="#090604"/>
+<path d="M1 12.5L8.6 12.5M4.8 5.3V19.7M23 12.5L15.4 12.5M19.2 5.3V19.7M2.6 8.2L6.6 9.9M21.4 16.6L17.6 15" stroke="#160f09" stroke-width=".35" opacity=".7" fill="none"/>
+<path d="M12 23V15.4M5 19H19M8.2 21.2L10 19M15.8 21.2L14 19" stroke="#0c0d11" stroke-width=".35" opacity=".7" fill="none"/>
+<path d="M6.22 20.6a.28 .28 0 1 0 .56 0a.28 .28 0 1 0 -.56 0ZM9.32 17.2a.28 .28 0 1 0 .56 0a.28 .28 0 1 0 -.56 0ZM14.92 20.9a.28 .28 0 1 0 .56 0a.28 .28 0 1 0 -.56 0ZM17.12 18.1a.28 .28 0 1 0 .56 0a.28 .28 0 1 0 -.56 0ZM10.92 21.6a.28 .28 0 1 0 .56 0a.28 .28 0 1 0 -.56 0ZM13.12 16.6a.28 .28 0 1 0 .56 0a.28 .28 0 1 0 -.56 0Z" fill="#a98a66" opacity=".85"/>
+<circle cx="12" cy="4.4" r="5.2" fill="url(#lt)" class="gw"/>
+<path d="M12 1V2.8" stroke="#120c07" stroke-width=".35"/>
+<rect x="10.9" y="2.8" width="2.2" height="1.9" fill="#ffc785" class="ld"/>
+<path d="M10.9 2.8H13.1M10.9 4.7H13.1" stroke="#120c07" stroke-width=".35"/>
+<rect x="11.5" y="7" width="1" height=".85" fill="#ffc785" opacity=".85" class="ld" style="animation-delay:-.5s"/>
+<path d="M4.2 1L5.6 1L4.9 4.4Z" fill="#5fd6b4" class="tw"/>
+<path d="M6.2 1L7.2 1L6.7 3.2Z" fill="#5fd6b4" opacity=".8"/>
+<path d="M17.6 1L19 1L18.3 4Z" fill="#a98bff" class="tw" style="animation-delay:-1.4s"/>
+<path d="M4.7 13.2h1.5v1.5h-1.5z" fill="#e0a877"/>
+<path d="M4.5 12.5h1.9v.9h-1.9z" fill="#f7a928"/>
+<path d="M4.4 14.7h2.1v2.9h-2.1z" fill="#8a6a45"/>
+<path d="M4.6 17.6h.8v2.6h-.8zM5.5 17.6h.8v2.6h-.8z" fill="#3b4f6b"/>
+<path d="M6.5 15.2L8.6 13.3M8 12.9L9.3 14.1" stroke="#d9dde2" stroke-width=".4" stroke-linecap="round" fill="none"/>
+<ellipse cx="14.2" cy="19.4" rx="1.25" ry="1.25" fill="url(#cg)" stroke="#a8660f" stroke-width=".25" class="cn"/>
+</g>
+<path d="M3.4 1H20.6A2.4 2.4 0 0 1 23 3.4V20.6A2.4 2.4 0 0 1 20.6 23H3.4A2.4 2.4 0 0 1 1 20.6V3.4A2.4 2.4 0 0 1 3.4 1Z" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.1"/>
+<path d="M3.4 1H20.6A2.4 2.4 0 0 1 23 3.4V20.6A2.4 2.4 0 0 1 20.6 23H3.4A2.4 2.4 0 0 1 1 20.6V3.4A2.4 2.4 0 0 1 3.4 1Z" fill="none" stroke="#f7a928" stroke-opacity=".55" stroke-width=".4"/></g><rect x="62" y="186" width="176" height="44" rx="12.64" fill="#f7a928" fill-opacity=".16" class="hl"/>
+<rect x="66" y="193" width="168" height="36" rx="8.64" fill="#a8660f"/>
+<rect x="66" y="190" width="168" height="36" rx="8.64" fill="url(#cg)"/>
+<rect x="67" y="191" width="166" height="34" rx="7.640000000000001" fill="url(#gl)"/>
+<clipPath id="p"><rect x="66" y="190" width="168" height="36" rx="8.64"/></clipPath><g clip-path="url(#p)"><path class="sh" style="--r:228px" d="M37.2 226L49.8 190H63.8L51.2 226Z" fill="url(#sheen)" opacity=".75"/></g>
+<rect x="66.5" y="190.5" width="167" height="35" rx="8.14" fill="none" stroke="#7a5314" stroke-opacity=".45"/>
+<path d="M216.45 202.6L221.85 208L216.45 213.4" fill="none" stroke="#1f1402" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><rect width="300" height="250" fill="url(#vig)"/>
+<rect x="1" y="1" width="298" height="1" fill="#fff" opacity=".07"/>
+<rect x=".5" y=".5" width="299" height="249" rx="4" fill="none" stroke="#3a2e23"/></g>
+<g font-family="Arial, Helvetica, 'Helvetica Neue', sans-serif" xml:space="preserve"><text x="150" y="30" font-size="13" font-weight="700" letter-spacing="3.9" text-anchor="middle" fill="url(#metal)">SUBTERRA</text><text x="150" y="161" font-size="23" font-weight="700" text-anchor="middle" fill="#ffffff"><tspan fill="#ffffff">Mine crypto </tspan><tspan fill="#ffc04d">for free</tspan></text><text x="150" y="180" font-size="12" text-anchor="middle" fill="#cdbfa8">Live 3D mine · free miner</text><text x="150" y="243" font-size="9" text-anchor="middle" fill="#93856f">Withdraw LTC · SOL · XRP · DOGE · TRX via FaucetPay</text><text x="144.24" y="213.4" font-size="15" font-weight="700" letter-spacing="1.05" text-anchor="middle" fill="#1f1402">PLAY FREE</text></g>
+</svg>
