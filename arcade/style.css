@@ -41,3 +41,11 @@ h3{font-size:21px;margin-bottom:5px}
 @media(max-width:1100px){.featured-grid .card-copy{padding:18px}.featured-grid .card-copy .pitch{min-height:95px}.featured-grid .card-copy .visit{margin-top:auto}}
 @media(max-width:650px){.card-copy{padding:15px 17px}.card-copy .pitch{min-height:0;margin-bottom:12px}.card-copy h3{font-size:23px}.featured-grid .card-copy{padding:18px}.featured-grid .card-copy .pitch{min-height:0;font-size:15px;margin-bottom:15px}.featured-grid .card-copy h3{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.card-copy .visit{transition:none}}
+
+/* Open directly on the project banners, without an introductory screen. */
+.banners-first>header,.banners-first .hero,.banners-first .ticker{display:none}
+.banners-first .collection{padding-top:12px}
+.banners-first .collection>.section-heading{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:650px){.banners-first .collection{padding-top:8px}}
+
+.project-pages{padding:24px 48px 32px}.project-pages a{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:440px;margin:auto;padding:16px 22px;background:var(--lime);color:#101522;border-radius:8px;font-weight:800}.project-pages a:hover{background:#e2ff99}@media(max-width:650px){.project-pages{padding:22px 20px 28px}}
