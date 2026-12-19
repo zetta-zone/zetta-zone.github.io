@@ -132,3 +132,9 @@ html[data-theme=dark] #results .tone-0{color:#c39aff}html[data-theme=dark] #resu
  .hero-grid>.zz-adaptive-header:not(:has(>.overview-metrics)){align-content:center;align-items:center}
  .hero-grid>.zz-adaptive-header>.header-tools:not(:has(>*)){display:none}
 }
+
+/* HashGarden desktop: natural grid rows, gallery and information at equal height. */
+@media(min-width:1001px){
+ body:not(.section-mode) .dossier[data-project="hashgarden-demo"] #hero{align-content:start;align-items:stretch;min-height:0}
+ body:not(.section-mode) .dossier[data-project="hashgarden-demo"] #hero>:is(.visual-story,.passport){align-self:stretch;height:auto;min-height:0;margin-block:0}
+}
