@@ -330,3 +330,6 @@ body.ve-host.ve-compact-menu #host-side .ve-sticky-head{position:static}
 body.ve-host.ve-compact-menu #host-side .ve-panel-head{display:none}
 body.ve-host.ve-compact-menu #host-side .ve-phone-inspector{min-width:0;scrollbar-gutter:stable}
 body.ve-host.ve-compact-menu #host-side .ve-phone-primary>button:last-child{font-size:12px;min-width:58px}
+
+/* Catalog is always available, even when Menu is collapsed. Save stays first. */
+.ve-phone-primary>.ve-panel-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:32px;padding:4px 8px;white-space:nowrap;color:#eaf7ff;background:#214153;border:1px solid #52778e;border-radius:6px;text-decoration:none;font-size:12px}
