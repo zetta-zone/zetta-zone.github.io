@@ -78,12 +78,28 @@ html[data-theme=dark] #results .tone-0{color:#c39aff}html[data-theme=dark] #resu
  .close-card.mobile-header-close{position:fixed;inset:auto;top:max(2px,env(safe-area-inset-top));right:max(2px,env(safe-area-inset-right));z-index:30;display:grid;place-items:center;width:28px;height:28px;min-width:28px;min-height:28px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--ink);font-size:25px;line-height:1;font-weight:400}
 }
 
-/* HashGarden detailed header: maximum dimensions, fluid children. */
-.hero-grid>.project-header.zz-adaptive-header{
- display:grid;grid-template-columns:minmax(0,1fr) min(20%,220px) min(20%,220px);
+/* HashGarden: Header, Header-top, Header-bottom. Legacy class names are kept for editor IDs. */
+.hero-grid.header{
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:start;align-items:stretch;
+ width:100%;max-width:100%;min-width:0;height:auto;min-height:0;
  gap:clamp(6px,1vw,12px);padding:clamp(6px,1vw,12px);
- align-items:stretch;min-width:0;position:relative;
+ box-sizing:border-box;border:1px solid #405d78;border-radius:12px;
 }
+.hero-grid.header>.header-top{
+ display:grid;grid-template-columns:minmax(0,1fr) min(20%,220px) min(20%,220px);
+ width:100%;max-width:100%;min-width:0;height:auto;min-height:0;
+ gap:clamp(6px,1vw,12px);padding:clamp(6px,1vw,12px);align-items:stretch;position:relative;
+}
+.header-bottom{
+ display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:stretch;
+ min-width:0;gap:clamp(6px,1vw,12px);height:auto;
+}
+.header-bottom>.header-left{
+ min-width:0;min-height:0;box-sizing:border-box;
+ border:1px solid #405d78;border-radius:12px;padding:6px;
+}
+.dossier .header-bottom>.header-right{min-width:0;min-height:0;height:auto;align-self:stretch}
+.header-right>.header-intro-retired,.header-right>#essence{display:none!important}
 .hero-grid>.zz-adaptive-header>.identity{
  grid-column:1;grid-row:1;display:flex;align-items:center;min-width:0;
  width:100%;max-width:100%;height:auto;min-height:0;
@@ -111,30 +127,33 @@ html[data-theme=dark] #results .tone-0{color:#c39aff}html[data-theme=dark] #resu
 .zz-header-panel small{color:var(--muted);font-size:.8em}
 .zz-stat-row{display:flex;justify-content:space-between;align-items:baseline;gap:3px;min-width:0;font-size:.86em}
 .zz-stat-row strong{white-space:nowrap}
-.hero-grid>.zz-adaptive-header>.header-tools{grid-column:3;grid-row:2;position:static;align-self:start;justify-self:end;transform:none;min-width:0}
-.hero-grid>.zz-adaptive-header>.overview-metrics{grid-column:1/3;grid-row:2;max-width:480px;width:100%;min-width:0;height:auto;margin:0;gap:clamp(4px,.7vw,10px)}
-.hero-grid>.zz-adaptive-header>.overview-metrics>div{min-width:0;height:auto;min-height:0;padding:clamp(4px,.7vw,10px);gap:4px}
-.hero-grid>.zz-adaptive-header>.overview-metrics strong{font-size:clamp(12px,1.35vw,22px);white-space:nowrap}
-.hero-grid>.zz-adaptive-header>.overview-metrics span{font-size:clamp(8px,.8vw,11px);max-width:none}
+/* Primary metrics: a separate three-card row above ratings, independent of top statistics. */
+.header-top>.header-tools:empty{display:none}
+.header-top>.header-tools:not(:has(>*)){display:none}
+.header-right>.overview-metrics{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;min-width:0;
+ max-width:none;gap:clamp(4px,.75vw,10px);padding:0;margin:0 0 12px;border:0;background:transparent;
+}
+.header-right>.overview-metrics>div{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+ min-width:0;min-height:clamp(58px,6vw,88px);padding:clamp(4px,.7vw,10px);gap:4px;
+ border:1px solid #405d78;border-radius:12px;background:var(--paper);box-sizing:border-box;
+}
+.header-right>.overview-metrics strong{font-size:clamp(12px,1.5vw,24px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.header-right>.overview-metrics span{font-size:clamp(9px,.8vw,12px);max-width:100%;margin:0;line-height:1.25;overflow-wrap:anywhere}
+.header-right>.overview-metrics i[hidden]{display:none}
+.header-top .header-stats{position:relative}
+.header-top .header-stats>#save{position:absolute;top:8px;right:8px;max-width:30px;max-height:30px}
+.header-top .header-stats>b{padding-right:30px}
 @media(max-width:700px){
- .hero-grid>.project-header.zz-adaptive-header{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .hero-grid.header>.header-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0}
  .hero-grid>.zz-adaptive-header>.identity{grid-column:1/-1;grid-row:1}
  .hero-grid>.zz-adaptive-header>.header-checks{grid-column:1;grid-row:2}
  .hero-grid>.zz-adaptive-header>.header-stats{grid-column:2;grid-row:2}
- .hero-grid>.zz-adaptive-header>.overview-metrics{grid-column:1/-1;grid-row:3}
- .hero-grid>.zz-adaptive-header>.header-tools{grid-column:2;grid-row:3}
+ .header-bottom{grid-template-columns:minmax(0,1fr)}
+ .header-bottom>.header-left{padding:4px}
 }
-.hero-grid>.zz-adaptive-header>.overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:700px){.hero-grid>.zz-adaptive-header>.header-tools{grid-column:2;grid-row:4}}
-
-/* Once the metrics and favorite are moved out, an empty tools row must not reserve grid gap. */
-@media(min-width:701px){
- .hero-grid>.zz-adaptive-header:not(:has(>.overview-metrics)){align-content:center;align-items:center}
- .hero-grid>.zz-adaptive-header>.header-tools:not(:has(>*)){display:none}
-}
-
-/* HashGarden desktop: natural grid rows, gallery and information at equal height. */
-@media(min-width:1001px){
- body:not(.section-mode) .dossier[data-project="hashgarden-demo"] #hero{align-content:start;align-items:stretch;min-height:0}
- body:not(.section-mode) .dossier[data-project="hashgarden-demo"] #hero>:is(.visual-story,.passport){align-self:stretch;height:auto;min-height:0;margin-block:0}
-}
+.section-mode .hero-grid.header{display:block;border:0;padding:0 10px;margin:0}
+.section-mode .header-bottom{display:block}
+.section-mode .header-bottom>.header-right{display:none}
+.section-mode .header-bottom>.header-left{border:0;padding:0}
