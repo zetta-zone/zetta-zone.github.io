@@ -54,10 +54,10 @@ function restore(){for(const [r,css]of original)try{r.style.cssText=css}catch{}o
 function applyInline(x,nodes){
  const node=nodes?.get(x.file.slice(7));if(!node){const msg='Не найден элемент: '+x.file;if(!issues.includes(msg))issues.push(msg);return}const st=node.style;
  if(st.getPropertyValue(x.prop)===x.value&&st.getPropertyPriority(x.prop)===x.priority)return;
- if(st.getPropertyValue(x.prop)!==x.before||st.getPropertyPriority(x.prop)!==x.beforePriority){const msg='Inline-стиль изменился визуальным редактором: '+x.prop;if(!issues.includes(msg))issues.push(msg);return}
+ // Inline edits target stable element IDs. They intentionally take precedence over generated visual styles.
  if(x.value)st.setProperty(x.prop,x.value,x.priority);else st.removeProperty(x.prop);
 }
-function paintInline(raw,nodes){for(const x of raw||[])if(x.file.startsWith('inline:'))applyInline(x,nodes)}
+function paintInline(raw,nodes){try{for(const x of checked(raw))if(x.file.startsWith('inline:'))applyInline(x,nodes)}catch(e){if(!issues.includes(e.message))issues.push(e.message)}}
 function paint(raw,nodes){
  restore();if(!raw?.length)return [];
  const all=collect().entries;
@@ -71,6 +71,29 @@ function paint(raw,nodes){
   if(x.value)s.setProperty(x.prop,x.value,x.priority);else s.removeProperty(x.prop);
  }
  return issues;
+}
+function parseDeclarations(text){
+ if(typeof text!=='string'||text.length>50000)throw Error('Слишком много CSS');
+ const out=new Map(),clean=text.replace(/\/\*[\s\S]*?\*\//g,'');
+ if(/[{}]/.test(clean))throw Error('Вставьте только свойства, без селектора и фигурных скобок');
+ for(const line of clean.split(';')){
+  if(!line.trim())continue;const i=line.indexOf(':');if(i<1)throw Error('Нет двоеточия: '+line.trim().slice(0,80));
+  const prop=line.slice(0,i).trim(),raw=line.slice(i+1).trim(),important=/\s*!important\s*$/i.test(raw),value=raw.replace(/\s*!important\s*$/i,'').trim();
+  if(!property.test(prop)||!value)throw Error('Неверное свойство: '+prop);
+  out.set(prop,{value,priority:important?'important':''});
+ }
+ return out;
+}
+function mergeDeclarations(entry,style,text,existing,replace=false){
+ const parsed=parseDeclarations(text),draft=new Map(checked(existing).map(x=>[identity(x),x]));
+ const props=new Set(parsed.keys());if(replace)for(const p of Array.from(style))props.add(p);
+ for(const prop of props){
+  const before=style.getPropertyValue(prop),beforePriority=style.getPropertyPriority(prop),{value,priority}=parsed.get(prop)||{value:'',priority:''};
+  if(before===value&&beforePriority===priority)continue;
+  safeValue(prop,value,priority);const edit={file:entry.file,path:entry.path,selector:entry.selector,prop,before,beforePriority,value,priority},key=identity(edit),old=draft.get(key),next=old?{...old,value,priority}:edit;
+  if(next.before===value&&next.beforePriority===priority)draft.delete(key);else draft.set(key,next);
+ }
+ return checked([...draft.values()]);
 }
 function parseFile(entry,text,existing){
  if(text.length>2000000)throw Error('Файл CSS слишком большой');
@@ -117,10 +140,18 @@ function install({panel,root,getNode,getState,change,selectNode,nodeId,refreshSi
  const el=(tag,txt,cls)=>{const a=d.createElement(tag);if(txt!==undefined)a.textContent=txt;if(cls)a.className=cls;return a};
  const button=(txt,fn)=>{const a=el('button',txt);a.type='button';a.onclick=fn;return a};
  const box=el('details',undefined,'ve-css-inspector');box.id='ve-css-inspector';box.append(el('summary','CSS · Инспектор'));
- const note=el('p','Правки действуют на весь предпросмотр текущего проекта/вида/устройства. Сохранение и JSON сохраняют черновик. Для публикации выгрузите CSS (без комментариев) и проверьте все карточки. Inline-правки остаются в JSON.');
+ const note=el('p','Правки действуют на весь предпросмотр текущего проекта/вида/устройства. Сохранение и JSON сохраняют черновик. Для публикации выгрузите CSS (без комментариев) и проверьте все карточки. Inline-правки имеют приоритет над визуальными настройками, сохраняются в JSON и работают на соответствующей карточке.');
  const target=el('strong'),filter=el('input');filter.type='search';filter.placeholder='Фильтр: width, flex, .header…';filter.setAttribute('aria-label','Фильтр CSS');
  const mode=el('select');[['all','Все правила'],['own','Только элемент'],['parents','Родители и ограничения'],['inactive','Неактивные условия'],['edited','Изменённые правила'],['layout','Конфликты размеров и размещения']].forEach(([value,text])=>mode.add(new Option(text,value)));
  const status=el('p');status.setAttribute('role','status');
+ const format=el('select');format.setAttribute('aria-label','Режим редактирования CSS');format.add(new Option('Код CSS','code'));format.add(new Option('Свойства','props'));
+ const quick=el('textarea');quick.rows=5;quick.placeholder='height: auto !important;\nalign-content: start;\nalign-items: stretch;';quick.setAttribute('aria-label','Вставить CSS выбранного элемента');
+ const quickBox=el('div');quickBox.className='ve-css-quick';quickBox.append(el('strong','CSS выбранного элемента'),quick,button('Применить CSS',()=>{
+  try{const n=getNode(),id=n&&nodeId(n);if(!id)throw Error('Выберите элемент карточки');const next=mergeDeclarations({file:'inline:'+id,path:[],selector:'style=""'},n.style,quick.value,getState().cssRuleEdits||[]);
+   if(change(s=>s.cssRuleEdits=next,'','Вставка CSS выбранного элемента')){quick.value='';render();status.textContent='Все строки CSS применены. Для сохранения нажмите «Сохранить».'}
+  }catch(e){status.textContent=e.message}
+ }));
+ format.onchange=()=>{quickBox.hidden=format.value!=='code';render()};
  const computedBox=el('details');computedBox.append(el('summary','Вычисленные значения / размеры'));
  const values=el('pre');computedBox.append(values);
  const list=el('div');list.className='ve-css-results';
@@ -131,12 +162,12 @@ function install({panel,root,getNode,getState,change,selectNode,nodeId,refreshSi
  controls.append(button('Импорт правок JSON',()=>upload.click()),upload);
  upload.onchange=async()=>{try{const file=upload.files[0];if(!file)return;if(file.size>3000000)throw Error('Файл слишком большой');const next=checked(JSON.parse(await file.text()));if(!w.confirm('Заменить черновик исходного CSS текущей конфигурации?'))return;change(s=>s.cssRuleEdits=next,'','Импорт правок CSS');render()}catch(e){status.textContent=e.message}finally{upload.value=''}};
  controls.append(button('Сбросить правки',()=>{if(w.confirm('Убрать все правки исходных правил в данной конфигурации?')){change(s=>s.cssRuleEdits=[],'','Сброс CSS');render()}}));
- box.append(note,target,filter,mode,controls,status,computedBox,list);
+ box.append(note,target,format,quickBox,filter,mode,controls,status,computedBox,list);
  const design=panel.querySelector('[data-pane="design"]');design.prepend(box);
- const style=el('style');style.textContent='.ve-css-inspector{min-width:0;overflow-wrap:anywhere}.ve-css-inspector input,.ve-css-inspector select{box-sizing:border-box;min-width:0;max-width:100%}.ve-css-inspector pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.ve-css-inspector .ve-css-rule{border:1px solid #71839866;border-radius:6px;padding:5px;margin:6px 0}.ve-css-inspector .ve-css-rule summary{font-family:monospace;font-size:12px;cursor:pointer}.ve-css-inspector .ve-css-row{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px;padding:5px 0;border-top:1px solid #71839844}.ve-css-inspector .ve-css-row input[type=checkbox]{width:17px!important;min-height:17px!important}.ve-css-inspector .ve-css-row input[type=text]{width:100%!important;font-family:monospace;font-size:12px}.ve-css-inspector small{display:block;opacity:.85}.ve-css-inspector .ve-css-muted{opacity:.65}.ve-css-inspector .ve-css-results{max-height:58vh;overflow:auto;overscroll-behavior:contain}.ve-css-inspector .ve-css-row button{font-size:11px;padding:4px}';
+ const style=el('style');style.textContent='.ve-css-inspector{min-width:0;overflow-wrap:anywhere}.ve-css-inspector textarea{width:100%;box-sizing:border-box;font:12px/1.5 monospace;resize:vertical;min-height:80px;white-space:pre}.ve-css-inspector input,.ve-css-inspector select{box-sizing:border-box;min-width:0;max-width:100%}.ve-css-inspector pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.ve-css-inspector .ve-css-rule{border:1px solid #71839866;border-radius:6px;padding:5px;margin:6px 0}.ve-css-inspector .ve-css-rule summary{font-family:monospace;font-size:12px;cursor:pointer}.ve-css-inspector .ve-css-row{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px;padding:5px 0;border-top:1px solid #71839844}.ve-css-inspector .ve-css-row input[type=checkbox]{width:17px!important;min-height:17px!important}.ve-css-inspector .ve-css-row input[type=text]{width:100%!important;font-family:monospace;font-size:12px}.ve-css-inspector small{display:block;opacity:.85}.ve-css-inspector .ve-css-muted{opacity:.65}.ve-css-inspector .ve-css-results{max-height:58vh;overflow:auto;overscroll-behavior:contain}.ve-css-inspector .ve-css-row button{font-size:11px;padding:4px}';
  // Panel is adopted into the host document; keep styling with it.
  box.append(style);
- let lastNode=null,renderQueued=false,opened=new Set();
+ let lastNode=null,renderQueued=false,opened=new Set(),drafts=new Map();
  function update(x,value,priority){
   try{safeValue(x.prop,value,priority);
    change(s=>{const edits=checked(s.cssRuleEdits||[]),i=edits.findIndex(y=>identity(y)===identity(x)),old=i<0?x:edits[i];const next={...old,value,priority};
@@ -162,6 +193,13 @@ function install({panel,root,getNode,getState,change,selectNode,nodeId,refreshSi
    block.addEventListener('toggle',async()=>{if(!block.open||sourceLine.dataset.loaded)return;sourceLine.dataset.loaded='1';try{const response=await fetch(entry.source,{credentials:'same-origin'});if(!response.ok)throw Error();const txt=await response.text();const pos=txt.indexOf(entry.selector);if(pos>=0&&txt.indexOf(entry.selector,pos+entry.selector.length)<0)sourceLine.textContent='Строка исходника: '+(txt.slice(0,pos).split('\n').length);else sourceLine.textContent='Точный номер строки недоступен; используйте путь правила выше.'}catch{sourceLine.textContent='Исходный текст недоступен.'}});
   }
   const fill=()=>{if(block.dataset.filled)return;block.dataset.filled='1';
+  if(format.value==='code'){
+   const code=el('textarea');code.rows=Math.min(14,Math.max(4,props.length+1));code.readOnly=!entry.editable;code.setAttribute('aria-label','Код CSS '+entry.selector);
+   code.value=drafts.get(blockKey)??Array.from(rs).map(p=>p+': '+rs.getPropertyValue(p)+(rs.getPropertyPriority(p)?' !important':'')+';').join('\n');
+   code.oninput=()=>drafts.set(blockKey,code.value);block.append(code);
+   if(entry.editable)block.append(button('Применить код правила',()=>{try{const next=mergeDeclarations(entry,rs,code.value,getState().cssRuleEdits||[],true);if(change(s=>s.cssRuleEdits=next,'','Правка CSS целиком')){drafts.delete(blockKey);render()}}catch(e){status.textContent=e.message}}),el('small','Удаление строки убирает это свойство из правила. Вставка в поле выше только добавляет/обновляет строки.'));
+   return;
+  }
   for(const p of visible){
    const old=patches.find(x=>x.prop===p),value=rs.getPropertyValue(p),priority=rs.getPropertyPriority(p);
    const x=old||{file:entry.file,path:entry.path,selector:entry.selector,prop:p,before:value,beforePriority:priority};
@@ -180,11 +218,11 @@ function install({panel,root,getNode,getState,change,selectNode,nodeId,refreshSi
   return block;
  }
  function render(){
-  if(!box.open)return;const n=getNode();if(!n)return;const scroll=list.scrollTop;opened=n===lastNode?new Set(Array.from(list.querySelectorAll('details[open]')).map(x=>x.dataset.ruleKey)):new Set();lastNode=n;
+  if(!box.open)return;const n=getNode();if(!n)return;const scroll=list.scrollTop;opened=n===lastNode?new Set(Array.from(list.querySelectorAll('details[open]')).map(x=>x.dataset.ruleKey)):new Set();if(n!==lastNode){drafts.clear();quick.value=''}lastNode=n;
   target.textContent=describe(n)+' · '+w.innerWidth+' px';
   const needle=filter.value.trim().toLowerCase(),a=collect(),parents=[];for(let p=n;p;p=p.parentElement)parents.push(p);
   const cs=w.getComputedStyle(n),r=n.getBoundingClientRect();
-  const geom=['display','position','box-sizing','width','height','min-width','max-width','min-height','max-height','overflow','flex','flex-basis','flex-shrink','flex-grow','grid-template-columns','grid-template-rows','gap','padding','margin','align-items','justify-content','font-size','color'];
+  const geom=['display','position','box-sizing','width','height','min-width','max-width','min-height','max-height','overflow','flex','flex-basis','flex-shrink','flex-grow','grid-template-columns','grid-template-rows','gap','padding','padding-top','padding-right','padding-bottom','padding-left','margin','border','border-radius','align-items','align-content','justify-content','font-size','color'];
   values.textContent='Фактический размер: '+r.width.toFixed(1)+' × '+r.height.toFixed(1)+' px\n'+geom.map(p=>p+': '+cs.getPropertyValue(p)).join('\n');
   list.replaceChildren();let matches=0;
   for(const owner of parents){
@@ -212,5 +250,5 @@ function install({panel,root,getNode,getState,change,selectNode,nodeId,refreshSi
  // Existing design section is always the primary entry, no new toolbar row.
  panel.querySelector('[data-pane="content"]')?.prepend(shortcut);return {render,box,shortcut};
 }
-w.V5CssInspector={checked,paint,paintInline,restore,collect,install,probe};
+w.V5CssInspector={checked,paint,paintInline,restore,collect,install,probe,parseDeclarations,mergeDeclarations};
 })(window);
