@@ -16,7 +16,7 @@ phoneSettings.id='ve-phone-view-settings';
 phoneSettings.setAttribute('aria-label','Настройки редактора');
 phoneSettings.hidden=true;
 const bar=document.createElement('div');bar.className='ve-panel-controls';bar.setAttribute('aria-label','Положение и размер панели');
-const catalogLink=document.querySelector('.ve-host-top>a');
+const catalogLink=document.querySelector('.ve-host-top>a')?.cloneNode(true);
 if(catalogLink){catalogLink.classList.add('ve-panel-back');catalogLink.textContent='← Каталог';bar.append(catalogLink)}
 const viewLabel=document.querySelector('#host-view')?.closest('label');
 const deviceLabel=document.querySelector('#host-device')?.closest('label');
@@ -158,7 +158,7 @@ function mountPhoneToolbar(panel){
   state.phoneMenuPinned=!state.phoneMenuPinned;
   apply();
  },commands);
- primary.append(save,commands);
+ primary.append(save,catalogLink,commands);
  const toggle=button('▴','Свернуть меню',()=>{
   phoneMenuCollapsed=!phoneMenuCollapsed;
   if(phoneMenuCollapsed)state.phoneMenuPinned=false;
@@ -180,7 +180,7 @@ function mountPhoneToolbar(panel){
  quick.parentElement.querySelector('.ve-tabs')?.after(quick);
  const inspector=document.createElement('div');
  inspector.className='ve-phone-inspector';
- phoneSettings.prepend(fitButton,expand,hideButton,catalogLink);
+ phoneSettings.prepend(fitButton,expand,hideButton);
  inspector.append(phoneSettings,...panel.children);
  panel.append(toolbar,inspector);
  phoneMenu={commands,context,views,toggle,pin,save,inspector};
