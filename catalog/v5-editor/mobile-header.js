@@ -6,11 +6,11 @@ const description=document.querySelector('#essence');
 const platforms=document.querySelector('.identity .platforms');
 function arrangeMobileHeader(){
  close.classList.toggle('mobile-header-close',mobileHeader.matches);
- if(!mobileHeader.matches){header.append(metrics);return}
+ if(!mobileHeader.matches){if(!metrics.closest('.header-right'))header.append(metrics);return}
  // Keep the same description and statistics in both mobile reading modes.
  platforms.before(description);
 
- (readingHeader.hidden?header:readingBox).append(metrics);
+ if(!metrics.closest('.header-right'))(readingHeader.hidden?header:readingBox).append(metrics);
 }
 const originalReadingHeader=setReadingHeader;
 setReadingHeader=function(show){originalReadingHeader(show);arrangeMobileHeader()};
