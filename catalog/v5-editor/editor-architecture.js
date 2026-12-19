@@ -3,7 +3,7 @@
 (function(scope){'use strict';
 const clone=v=>JSON.parse(JSON.stringify(v)),own=(o,k)=>Object.prototype.hasOwnProperty.call(o||{},k);
 const appearanceKeys=new Set(['color','backgroundColor','backgroundImage','borderColor','backgroundAlpha','borderAlpha','textAlpha','fontFamily','fontWeight','borderRadius','borderWidth','separatorColor','separatorStyle']);
-const groups={size:['width','height','minWidth','maxWidth','minHeight','maxHeight','zoom','fontSize'],position:['offsetX','offsetY'],spacing:['padding','margin','gap','lineHeight','letterSpacing','separatorBefore','separatorAfter'],layout:['display','flexWrap','flexDirection','alignItems','justifyContent','gridTemplateColumns','overflow','separatorEnabled','separatorWidth']};
+const groups={size:['width','height','minWidth','maxWidth','minHeight','maxHeight','zoom','fontSize'],position:['offsetX','offsetY','anchorMode','anchorHorizontal','anchorVertical','anchorTop','anchorRight','anchorBottom','anchorLeft'],spacing:['padding','margin','gap','lineHeight','letterSpacing','separatorBefore','separatorAfter'],layout:['display','flexWrap','flexDirection','alignItems','justifyContent','gridTemplateColumns','overflow','separatorEnabled','separatorWidth']};
 const geometryKeys=new Set(Object.values(groups).flat());
 function pick(styles,keys){return Object.fromEntries(Object.entries(styles||{}).filter(([k])=>keys.has(k)))}
 function styleMap(styles,keys){const out={};for(const [id,s]of Object.entries(styles||{})){const value=pick(s,keys);if(Object.keys(value).length)out[id]=value}return out}
