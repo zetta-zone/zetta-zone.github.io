@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 class Style {
  constructor(v={}){this.v=structuredClone(v)}
+ [Symbol.iterator](){return Object.keys(this.v)[Symbol.iterator]()}
  getPropertyValue(k){return this.v[k]?.[0]||''}
  getPropertyPriority(k){return this.v[k]?.[1]||''}
  setProperty(k,v,p=''){this.v[k]=[v,p]}
@@ -23,3 +24,13 @@ assert.equal(I.paint([{...patch,before:'500px'}]).length,1);assert.equal(rule.st
 const node={style:new Style({width:['400px','']})},inline={...patch,file:'inline:id:header',path:[],selector:'style=""',before:'400px',beforePriority:'',value:'200px'};
 assert.deepEqual(I.paint([inline],new Map([['id:header',node]])),[]);assert.equal(node.style.getPropertyValue('width'),'200px');I.paintInline([inline],new Map([['id:header',node]]));assert.equal(node.style.getPropertyValue('width'),'200px');
 console.log('PASS: CSS collection, inactive media, blocked sheet, validation, original rule edits, disable, restore, source drift and inline edits');
+
+const e={file:'inline:id:header',path:[],selector:'style=""'};
+const batch=I.mergeDeclarations(e,node.style,'height: auto !important; min-height: 0; align-content: start; /* test */ border-radius: 12px;', [inline]);
+assert.equal(batch.length,5);assert.equal(batch.find(x=>x.prop==='height').priority,'important');
+node.style.setProperty('width','500px','important');
+I.paintInline(batch,new Map([['id:header',node]]));
+assert.equal(node.style.getPropertyValue('width'),'200px');assert.equal(node.style.getPropertyValue('min-height'),'0');assert.equal(node.style.getPropertyValue('border-radius'),'12px');
+assert.throws(()=>I.parseDeclarations('.x { height:auto; }'));assert.throws(()=>I.mergeDeclarations(e,node.style,'background-image: url(https://evil.invalid);',[]));
+const replaced=I.mergeDeclarations(e,node.style,'width:100px;',batch,true);assert.equal(replaced.find(x=>x.prop==='height')?.value,undefined); // removed newly added property restores empty baseline
+console.log('PASS: multiline CSS, important, stable inline priority, rule replacement and input validation');
