@@ -275,7 +275,7 @@ body .ve-panel .ve-tooltip-tools label:has(input[type=checkbox]){display:flex!im
 
 /* Compact V5-Editor inspector: shared scale actions, one position reset. */
 .ve-host #host-side .ve-panel .ve-inspector-group{border:1px solid #4b7f90;border-radius:7px;padding:0 6px 5px;margin:9px 0 4px;min-width:0}
-.ve-host #host-side .ve-inspector-group>summary{width:fit-content;max-width:100%;margin:-9px 0 0;padding:0 5px;background:var(--panel,#142333);font-size:12px;line-height:18px;cursor:pointer}
+.ve-host #host-side .ve-inspector-group>summary{width:100%;max-width:100%;margin:0;padding:2px 5px;min-height:22px;box-sizing:border-box;background:var(--panel,#142333);font-size:12px;line-height:18px;cursor:pointer}
 .ve-host #host-side .ve-inspector-group:not([open]){padding-bottom:0}
 .ve-host #host-side .ve-inspector-group:has(>.ve-asset-tools[hidden]),.ve-host #host-side .ve-inspector-group:has(>.ve-content-text[hidden]),.ve-host #host-side .ve-inspector-group:has(>.ve-content-link[hidden]){display:none}
 .ve-host #host-side .ve-inspector-group :is(.ve-quick-position,.ve-quick-colors,.ve-asset-tools){border:0;background:transparent;margin:0;padding:3px 0}
@@ -298,13 +298,13 @@ body .ve-panel .ve-tooltip-tools label:has(input[type=checkbox]){display:flex!im
 /* All inspector tabs share the same framed disclosure groups. */
 body.ve-host #host-side .ve-panel .ve-pane details{
  display:block;border:1px solid #4b7f90;border-radius:7px;
- padding:0 6px 5px!important;margin:10px 0 5px!important;min-width:0;
+ padding:0 6px 5px!important;margin:6px 0 5px!important;min-width:0;flex-shrink:0;
 }
 body.ve-host #host-side .ve-panel .ve-pane details>summary{
  width:fit-content;max-width:100%;margin:-9px 0 0;padding:0 5px;
  background:var(--panel,#142333);font-size:12px;line-height:18px;cursor:pointer;
 }
-body.ve-host #host-side .ve-panel .ve-pane details:not([open]){padding-bottom:0!important}
+body.ve-host #host-side .ve-panel .ve-pane details:not([open]){padding-bottom:3px!important}
 body.ve-host #host-side .ve-panel .ve-pane details:not([open])>:not(summary){display:none!important}
 body.ve-host #host-side .ve-panel .ve-tooltip-tools[open]{display:grid;gap:5px}
 @media(pointer:coarse){body.ve-host #host-side .ve-panel .ve-pane details>summary{line-height:24px}}
