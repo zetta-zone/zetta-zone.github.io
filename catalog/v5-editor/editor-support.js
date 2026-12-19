@@ -49,6 +49,18 @@ function adaptHeader(state,view,device,project){
   state.cssRuleEdits=(state.cssRuleEdits||[]).filter(x=>!ids.some(id=>x.file==='inline:'+id)||!['height','min-height','max-height','align-self','align-content','align-items'].includes(x.prop));
   state.heroFitVersion=1;
  }
+ if(state.headerStructureVersion!==1){
+  state=structuredClone(state);state.styles||={};
+  const whole='id:hero',top=whole+'/header.project-header:0',left=whole+'/section.visual-story:0',right=whole+'/aside.passport:0',metrics=top+'/div.overview-metrics:0';
+  const affected=new Set([whole,top,left,right,metrics]);
+  const geometry=new Set(['width','minWidth','maxWidth','height','minHeight','maxHeight','offsetX','offsetY','zoom','display','gridTemplateColumns','alignItems','alignContent','justifyContent','justifyItems','flexDirection','flexWrap','anchorMode']);
+  for(const id of affected){const st=state.styles[id]||{};for(const k of geometry)delete st[k];const css=state.importedCss?.[id];if(css)for(const k of Object.keys(css))if(/^(?:width|height|min-(?:width|height)|max-(?:width|height)|grid(?:-|$)|display$|align-|justify-|flex|zoom$|transform$|translate$|position$|left$|right$|top$|bottom$)/.test(k))delete css[k];}
+  state.cssRuleEdits=(state.cssRuleEdits||[]).filter(x=>!([...affected].some(id=>x.file==='inline:'+id)&&/^(?:width|height|min-(?:width|height)|max-(?:width|height)|grid(?:-|$)|display$|align-|justify-|flex|zoom$|transform$|translate$|position$|left$|right$|top$|bottom$)/.test(x.prop)));
+  state.moves=(state.moves||[]).filter(m=>!affected.has(m.id));
+  for(const id of Object.keys(state.movePresentation||{}))if(affected.has(id)||id.startsWith(metrics+'/'))delete state.movePresentation[id];
+  state.aliases={...(state.aliases||{}),[whole]:'Контейнер · Шапка',[top]:'Контейнер · Верх шапки','id:header-bottom':'Контейнер · Низ шапки',[left]:'Контейнер · Галерея (слева)',[right]:'Контейнер · Информация (справа)',[metrics]:'Блок · Основные показатели'};
+  state.headerStructureVersion=1;
+ }
  if(state.headerAdaptiveVersion===1)return state;
  const s=structuredClone(state),h='id:hero/header.project-header:0',metrics=h+'/div.overview-metrics:0';
  const geometry=/^(width|height|minWidth|maxWidth|minHeight|maxHeight|offsetX|offsetY|gap|padding|margin|flexDirection|gridTemplateColumns|display|alignItems|justifyContent|flexWrap|zoom)$/;
