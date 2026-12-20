@@ -3,10 +3,16 @@
 (function(scope){'use strict';
 const clone=v=>JSON.parse(JSON.stringify(v)),own=(o,k)=>Object.prototype.hasOwnProperty.call(o||{},k);
 const appearanceKeys=new Set(['color','backgroundColor','backgroundImage','borderColor','backgroundAlpha','borderAlpha','textAlpha','fontFamily','fontWeight','borderRadius','borderWidth','separatorColor','separatorStyle']);
-const groups={size:['width','height','minWidth','maxWidth','minHeight','maxHeight','zoom','fontSize'],position:['offsetX','offsetY','anchorMode','anchorHorizontal','anchorVertical','anchorTop','anchorRight','anchorBottom','anchorLeft'],spacing:['padding','paddingTop','paddingRight','paddingBottom','paddingLeft','margin','marginTop','marginRight','marginBottom','marginLeft','gap','rowGap','columnGap','lineHeight','letterSpacing','separatorBefore','separatorAfter'],layout:['display','flexWrap','flexDirection','alignItems','alignContent','justifyItems','justifyContent','gridTemplateColumns','overflow','separatorEnabled','separatorWidth']};
+const groups={size:['width','height','heightMode','minWidth','maxWidth','minHeight','maxHeight','zoom','fontSize'],position:['offsetX','offsetY','anchorMode','anchorHorizontal','anchorVertical','anchorTop','anchorRight','anchorBottom','anchorLeft'],spacing:['padding','paddingTop','paddingRight','paddingBottom','paddingLeft','margin','marginTop','marginRight','marginBottom','marginLeft','gap','rowGap','columnGap','lineHeight','letterSpacing','separatorBefore','separatorAfter'],layout:['display','flexWrap','flexDirection','alignItems','alignContent','justifyItems','justifyContent','gridTemplateColumns','overflow','separatorEnabled','separatorWidth']};
 const geometryKeys=new Set(Object.values(groups).flat());
 function pick(styles,keys){return Object.fromEntries(Object.entries(styles||{}).filter(([k])=>keys.has(k)).sort(([a],[b])=>Number(['padding','margin','gap'].includes(b))-Number(['padding','margin','gap'].includes(a))))}
 function styleMap(styles,keys){const out={};for(const [id,s]of Object.entries(styles||{})){const value=pick(s,keys);if(Object.keys(value).length)out[id]=value}return out}
+function layoutStyles(styles,overrides={}){
+ const out={};for(const [id,values]of Object.entries(styles||{})){
+  const keys=new Set([...geometryKeys,...[...appearanceKeys].filter(k=>overrides[id]?.[k]===true)]);
+  const value=pick(values,keys);if(Object.keys(value).length)out[id]=value;
+ }return out;
+}
 function inferRole(id){
 if(id==='id:ve-card'||/^id:(?:top|card|dossier)$/.test(id))return 'card';
 if(/project-title/.test(id))return /\/a[.:]/.test(id)?'title':'title_container';
@@ -29,7 +35,7 @@ if(coin&&entry.src)return [(coin[1]==='0'?'coins':'internalCurrencies')+'.'+coin
 return null;
 }
 function normalize(raw,theme='dark'){
-if(!raw)return null;const out=clone(raw);if(out.architectureVersion===1){out.styles=styleMap(out.styles,geometryKeys);out.palette='';out.themeStyles=null;return out}
+if(!raw)return null;const out=clone(raw);if(out.architectureVersion===1){out.styles=layoutStyles(out.styles,out.appearanceOverrides);out.palette='';out.themeStyles=null;return out}
 const branch=raw.themeStyles?.[theme]||raw.themeStyles?.dark||raw.themeStyles?.light||raw;
 // Geometry is independent of theme. Keep every original branch for recovery.
 out.legacySnapshot=clone(raw);out.architectureVersion=1;
@@ -49,6 +55,8 @@ if(JSON.stringify(fields[path])!==JSON.stringify(value))conflicts.push({project,
 for(const [key,raw]of Object.entries(configs||{})){
 const match=/^zz-v5-editor-config-(.+)-(detail|cards|list)-(desktop|tablet|phone)-3$/.exec(key);if(!match||!raw)continue;
 const project=match[1];result[key]=normalize(raw);
+// The current layout may contain element-local appearance; only original legacy records are migrated to shared data.
+if(raw.architectureVersion===1&&!raw.legacySnapshot)continue;
 const legacy=raw.legacySnapshot||raw;
 for(const [id,entry]of Object.entries(legacy.content?.[project]||{})){const mapped=legacyField(id,entry);if(mapped)put(project,...mapped,key)}
 for(const theme of ['dark','light']){const branch=legacy.themeStyles?.[theme]||legacy;
@@ -125,7 +133,7 @@ return transaction(storage,entries,reason,'indexeddb:'+id);
 async function recoveryBackup(storage){let durable=null;try{const db=await backupDatabase();try{durable=await new Promise((resolve,reject)=>{const tx=db.transaction('backups'),request=tx.objectStore('backups').openCursor(null,'prev');request.onsuccess=()=>resolve(request.result?.value||null);request.onerror=()=>reject(request.error)})}finally{db.close()}}catch{}
 const local=latestBackup(storage);return !local||durable&&durable.created>=local.created?durable:local}
 function latestBackup(storage){let found=null,time=-1;for(let i=0;i<storage.length;i++){const key=storage.key(i);if(!key.startsWith('zz-v5-editor-architecture-backup-'))continue;try{const item=JSON.parse(storage.getItem(key));const created=Number(key.split('backup-')[1].split('-')[0]);if(item?.entries&&created>=time){found=item;time=created}}catch{}}return found}
-const api={appearanceKeys,geometryKeys,groups,pick,styleMap,inferRole,legacyField,normalize,migrate,copyGeometry,copyProperties,transaction,latestBackup,saveTransaction,recoveryBackup,archive};
+const api={appearanceKeys,geometryKeys,groups,pick,styleMap,layoutStyles,inferRole,legacyField,normalize,migrate,copyGeometry,copyProperties,transaction,latestBackup,saveTransaction,recoveryBackup,archive};
 if(typeof module!=='undefined')module.exports=api;scope.V5Architecture=api;
 if(typeof window==='undefined')return;
 let cache=null;

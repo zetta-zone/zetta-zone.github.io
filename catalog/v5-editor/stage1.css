@@ -65,17 +65,17 @@ html[data-theme=dark] :is(.feature[aria-expanded=true],.coin-button[aria-pressed
 .section-mode .main-content>.content-section{flex:1;border:0;border-radius:0;margin:0;padding:28px!important}
 .section-mode .main-content>.content-section>.section-heading{padding-bottom:20px;border-bottom:1px solid var(--line)}
 .section-mode .reading-aside{padding-top:18px}
-.passport>.overview-metrics{margin:0 0 20px}
+.passport:where(:not(.header-right))>.overview-metrics{margin:0 0 20px}
 @media(max-width:1200px) and (min-width:901px){.section-nav>a,.section-nav>a.active{flex-basis:92px;width:92px}.section-nav .nav-compare span{display:none}}
 @media(max-width:1000px) and (min-width:901px){.section-nav>a,.section-nav>a.active{flex-basis:83px;width:83px}}
 @media(max-width:900px){.section-nav>a,.section-nav>a.active{flex-basis:108px;width:108px}.section-mode .main-content>.content-section{padding:22px!important}}
 @media(max-width:480px){.section-nav{gap:4px}.section-nav>a,.section-nav>a.active{flex-basis:calc((100% - 8px)/3);width:calc((100% - 8px)/3);min-height:38px}.main-content>.content-section{padding:28px 0!important}.section-mode .main-content>.content-section{padding:18px!important}}
 /* Project statistics share the three-column rhythm of the ratings. */
-.passport>.overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:15px 0;background:transparent;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
-.passport>.overview-metrics>div{min-width:0;text-align:center;padding:0 8px;border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.passport>.overview-metrics>div:first-child{border-left:0}
-.passport>.overview-metrics strong{font-weight:650;line-height:1.4}
-.passport>.overview-metrics span{font-size:9px;line-height:1.6;margin-top:4px}
+.passport:where(:not(.header-right))>.overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:15px 0;background:transparent;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
+.passport:where(:not(.header-right))>.overview-metrics>div{min-width:0;text-align:center;padding:0 8px;border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.passport:where(:not(.header-right))>.overview-metrics>div:first-child{border-left:0}
+.passport:where(:not(.header-right))>.overview-metrics strong{font-weight:650;line-height:1.4}
+.passport:where(:not(.header-right))>.overview-metrics span{font-size:9px;line-height:1.6;margin-top:4px}
 /* The focused view has one rounded outline around its menu and contents. */
 .section-shell{display:contents}
 .section-mode .section-shell{display:block;margin:0 28px 24px;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:0 8px 24px #172c3606}
@@ -139,7 +139,7 @@ html[data-theme=dark] :is(.feature[aria-expanded=true],.coin-button[aria-pressed
 
 /* V4 responsive review: keep original colors and typography. */
 .hero-grid>.project-header{min-width:0}
-.passport>.overview-metrics{margin:12px 0 20px}
+.passport:where(:not(.header-right))>.overview-metrics{margin:12px 0 20px}
 .project-header>.overview-metrics{margin:12px 0 0}
 .hero-grid>.overview-metrics{grid-column:1/-1;margin:0 0 8px}
 .reading-project-wrap{padding-top:8px;padding-bottom:8px}
