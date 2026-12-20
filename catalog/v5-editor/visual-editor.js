@@ -456,8 +456,9 @@ function installSettingsDock(inspector){
  const preference='zz-v5-editor-settings-dock-v1';
  let prefs={open:[],ratio:.55,width:300};try{const raw=JSON.parse(localStorage.getItem(preference)||'null');if(raw&&Array.isArray(raw.open))prefs={open:raw.open.filter(x=>typeof x==='string'),ratio:Number.isFinite(raw.ratio)?Math.max(.20,Math.min(.80,raw.ratio)):.55,width:Number.isFinite(raw.width)?Math.max(240,Math.min(680,raw.width)):300}}catch{}
  const opened=new Set(prefs.open),entries=new Map();
+ const windowWeights={};try{const raw=JSON.parse(localStorage.getItem(preference)||'null');for(const [id,value] of Object.entries(raw?.weights||{}))if(Number.isFinite(value)&&value>=.01&&value<=100)windowWeights[id]=value}catch{}
  let popup=null,disposed=false,syncing=false;
- const remember=()=>{try{localStorage.setItem(preference,JSON.stringify({open:[...opened],ratio:prefs.ratio,width:prefs.width}))}catch{}};
+ const remember=()=>{try{localStorage.setItem(preference,JSON.stringify({open:[...opened],ratio:prefs.ratio,width:prefs.width,weights:windowWeights}))}catch{}};
  const splitter=el('div','ve-settings-splitter');splitter.tabIndex=0;splitter.setAttribute('role','separator');splitter.setAttribute('aria-label','Высота дерева и окон настроек');splitter.setAttribute('aria-orientation','horizontal');splitter.setAttribute('aria-valuemin','20');splitter.setAttribute('aria-valuemax','80');splitter.title='Перетащите вверх или вниз; также работают стрелки';
  settingsDock=el('div','ve-settings-dock');settingsDock.setAttribute('aria-label','Открытые окна настроек');
  column.append(splitter,settingsDock);
@@ -479,6 +480,37 @@ function installSettingsDock(inspector){
  splitter.addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();adjust(e.key==='Home'?.20:e.key==='End'?.80:prefs.ratio+(e.key==='ArrowDown'?.05:-.05));remember()});
  const wide=()=>!column.hidden&&!doc.body.matches('.ve-structure-hidden,.ve-panel-hidden');
  const nav=el('div','ve-settings-nav');styles.append(nav);
+ // The inter-window dividers share only the two adjacent windows' available height.
+ const minWindowHeight=80, weight=id=>windowWeights[id]??1;
+ let dividerKey='',dividers=[];
+ function applyWindowHeights(){
+  for(const [id,item] of entries)item.windowBox.style.setProperty('--ve-window-weight',weight(id));
+ }
+ function refreshDividers(){
+  const visible=[...entries].filter(([,item])=>item.windowBox.parentElement===settingsDock).sort((a,b)=>Array.from(settingsDock.children).indexOf(a[1].windowBox)-Array.from(settingsDock.children).indexOf(b[1].windowBox));
+  const key=visible.map(([id])=>id).join('|');applyWindowHeights();
+  if(key===dividerKey)return;dividerKey=key;
+  for(const d of dividers)d.remove();dividers=[];
+  for(let i=1;i<visible.length;i++){
+   const [upper,up]=visible[i-1],[lower,down]=visible[i],bar=el('div','ve-window-splitter');
+   bar.tabIndex=0;bar.setAttribute('role','separator');bar.setAttribute('aria-orientation','horizontal');bar.setAttribute('aria-label','Высота соседних окон настроек');bar.title='Потяните вверх или вниз; двойной щелчок — поровну';
+   let drag=null;
+   const snapshot=()=>({top:up.windowBox.getBoundingClientRect().height,bottom:down.windowBox.getBoundingClientRect().height,totalWeight:weight(upper)+weight(lower)});
+   const resize=(initial,delta)=>{
+    const extra=initial.top+initial.bottom-2*minWindowHeight;if(extra<=0)return;
+    const share=Math.max(.01,Math.min(.99,(initial.top-minWindowHeight+delta)/extra));
+    windowWeights[upper]=initial.totalWeight*share;windowWeights[lower]=initial.totalWeight*(1-share);applyWindowHeights();
+   };
+   bar.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();drag={...snapshot(),y:e.clientY};bar.setPointerCapture(e.pointerId)});
+   bar.addEventListener('pointermove',e=>{if(drag&&bar.hasPointerCapture(e.pointerId))resize(drag,e.clientY-drag.y)});
+   bar.addEventListener('pointerup',e=>{if(bar.hasPointerCapture(e.pointerId))bar.releasePointerCapture(e.pointerId)});
+   bar.addEventListener('lostpointercapture',()=>{drag=null;remember()});
+   bar.addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();resize(snapshot(),e.key==='Home'?-Infinity:e.key==='End'?Infinity:e.key==='ArrowDown'?20:-20);remember()});
+   bar.addEventListener('dblclick',()=>{const half=(weight(upper)+weight(lower))/2;windowWeights[upper]=windowWeights[lower]=half;applyWindowHeights();remember()});
+   down.windowBox.before(bar);dividers.push(bar);
+  }
+ }
+
  function register(id,title,group){
   if(!group)return;
   const entry=el('div','ve-settings-entry'),windowBox=el('section','ve-setting-window'),head=el('header','ve-setting-window-head');
@@ -521,6 +553,7 @@ function installSettingsDock(inspector){
     windowBox.remove();group.hidden=docked||id==='css'&&!active;group.open=!docked&&active;
    }
   }
+  refreshDividers();
   const hasWindows=docked&&settingsDock.childElementCount>0;
   settingsDock.hidden=!hasWindows;splitter.hidden=!hasWindows;column.classList.toggle('ve-has-settings-windows',hasWindows);
   cssToggle.setAttribute('aria-pressed',String(opened.has('css')));
