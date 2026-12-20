@@ -19,8 +19,24 @@ function background(n,src){if(src&&!safeSource(src))return;const card=n.matches(
 function photoSurfaces(root,styles,nodes){if(!root.hasAttribute('data-ve-photo'))return;for(const [id,n]of nodes){const own=styles?.[id]||{};if(n!==root&&n.matches('.hero-grid,.project-header,.passport,.content-layout,.main-content,.content-section,.reading-aside,.section-shell,.section-nav,.card-footer')&&!Object.hasOwn(own,'backgroundColor')){n.style.removeProperty('background-color');if(!Object.hasOwn(own,'backgroundImage'))n.style.removeProperty('background-image')}if(n.matches('h1,h2,h3,h4,p,span,small,b,strong,dt,dd')&&!Object.hasOwn(own,'color'))n.style.removeProperty('color')}}
 function backgrounds(root,styles,nodes){for(const [id,v]of Object.entries(styles||{}))if(Object.hasOwn(v,'backgroundImage')&&nodes.has(id))background(nodes.get(id),v.backgroundImage);const rootStyle=styles?.[root.id?'id:'+root.id:'id:ve-card'];if(rootStyle&&Object.hasOwn(rootStyle,'backgroundImage')){photoSurfaces(root,styles,nodes);return}const name=slug(root.querySelector('h1,.project-title')?.textContent),project=root.dataset.project||window.DEMO_PROJECT?.id;const preset=window.V5_PROJECT_BACKGROUNDS?.[slug(project)]||window.V5_PROJECT_BACKGROUNDS?.[name]||(project?savedBackground(project):null);if(preset)background(root,preset.url);photoSurfaces(root,styles,nodes)}
 const unitless=new Set(['zoom','lineHeight','opacity','fontWeight']);const cssName=k=>k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase());
+// CSS declarations that address the same longhands. A visual edit owns only its own properties.
+const cssShorthands={padding:['top','right','bottom','left'].map(x=>'padding-'+x),margin:['top','right','bottom','left'].map(x=>'margin-'+x),gap:['row-gap','column-gap'],'border-radius':['border-top-left-radius','border-top-right-radius','border-bottom-right-radius','border-bottom-left-radius'],border:['top','right','bottom','left'].flatMap(x=>['width','style','color'].map(y=>'border-'+x+'-'+y)),background:['background-color','background-image','background-position','background-size','background-repeat','background-origin','background-clip','background-attachment'],flex:['flex-grow','flex-shrink','flex-basis']};
+for(const side of ['top','right','bottom','left'])cssShorthands['border-'+side]=['width','style','color'].map(x=>'border-'+side+'-'+x);
+for(const part of ['width','style','color'])cssShorthands['border-'+part]=['top','right','bottom','left'].map(x=>'border-'+x+'-'+part);
+function cssParts(prop){return cssShorthands[prop]||[prop]}
+function ownedCss(key){const props={width:['width','flex-basis'],height:['height'],heightMode:['height','min-height'],offsetX:['translate','--ve-move-x'],offsetY:['translate','--ve-move-y'],backgroundAlpha:['background-color'],textAlpha:['color'],borderAlpha:['border-color'],separatorEnabled:['border-bottom'],separatorWidth:['border-bottom-width'],separatorColor:['border-bottom-color'],separatorStyle:['border-bottom-style'],separatorBefore:['padding-bottom'],separatorAfter:['margin-bottom']};return new Set((props[key]||[cssName(key)]).flatMap(cssParts))}
+function splitCss(prop,value,remaining){if(!value)return remaining.map(k=>[k,'']);const style=document.createElement('span').style;style.setProperty(prop,value);return remaining.map(k=>[k,style.getPropertyValue(k)]).filter(([,v])=>v)}
+function clearCssConflicts(state,id,key){
+ const owned=ownedCss(key),css=state.importedCss?.[id];
+ const keep=prop=>cssParts(prop).filter(p=>!owned.has(p));
+ if(css)for(const prop of Object.keys(css)){const rest=keep(prop);if(rest.length===cssParts(prop).length)continue;const value=css[prop];delete css[prop];for(const [k,v]of splitCss(prop,value,rest))if(!Object.hasOwn(css,k))css[k]=v;}
+ const target='inline:'+id,edits=state.cssRuleEdits||[],out=[],explicit=new Set(edits.filter(x=>x.file===target).map(x=>x.prop));
+ for(const edit of edits){if(edit.file!==target){out.push(edit);continue}const rest=keep(edit.prop);if(rest.length===cssParts(edit.prop).length){out.push(edit);continue}const before=new Map(splitCss(edit.prop,edit.before,rest));for(const [prop,value]of splitCss(edit.prop,edit.value,rest))if(!explicit.has(prop))out.push({...edit,prop,value,before:before.get(prop)||''});}
+ state.cssRuleEdits=[...new Map(out.map(x=>[JSON.stringify([x.file,x.path,x.selector,x.prop]),x])).values()];
+}
 function setStyle(n,k,x){
-if(k.startsWith('anchor'))return;
+if(k.startsWith('anchor')||k==='heightMode')return;
+if(['width','height','minWidth','maxWidth','minHeight','maxHeight','padding','margin','borderRadius','borderWidth'].includes(k)&&getComputedStyle(n).display==='inline'&&!n.matches('img,svg,video,canvas,iframe'))n.style.setProperty('display','inline-block','important');
 // The catalogue grid owns the outer card width, including old saved overrides.
 if(n.matches('.project-item.compact-card')&&['width','minWidth','maxWidth'].includes(k)){
 const value=typeof x==='number'?x+'px':x;
@@ -96,7 +112,7 @@ function applyAnchors(root,state,nodes){
  }
  anchorPainted.set(root,saved);
 }
-function read(v,d,p){try{let s=JSON.parse(localStorage.getItem(key(v,d,p))||(v==='detail'&&p!=='solfarmer-official-demo'?localStorage.getItem(legacy):'null'))||window.V5PublishedWorkspace?.config(key(v,d,p));s=adaptHeader(restoreOwnerList(s,v,d,p),v,d,p);return s?{...V5Architecture.normalize(s),sharedData:window.V51Model?.data()||V5Architecture.workspace().sharedData}:null}catch{return null}}
+function read(v,d,p,strict=false){try{let s=JSON.parse(localStorage.getItem(key(v,d,p))||(v==='detail'&&p!=='solfarmer-official-demo'?localStorage.getItem(legacy):'null'))||window.V5PublishedWorkspace?.config(key(v,d,p));s=adaptHeader(restoreOwnerList(s,v,d,p),v,d,p);return s?{...V5Architecture.normalize(s),sharedData:window.V51Model?.data()||V5Architecture.workspace().sharedData}:null}catch(error){if(strict)throw error;return null}}
 function bundle(currentKey,current){const configs=structuredClone(window.V5PublishedWorkspace?.configs||{});for(const p of V4_PROJECTS)for(const v of views)for(const d of devices){const k=key(v,d,p.id),raw=localStorage.getItem(k);if(raw)configs[k]=JSON.parse(raw)}for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^zz-v5-editor-config-[a-z0-9-]+-(detail|cards|list)-(desktop|tablet|phone)-3$/.test(k)){try{configs[k]=JSON.parse(localStorage.getItem(k))}catch{}}}configs[currentKey]=current;return {schema:'zetta-zone/editor-workspace',version:5,configs:Object.fromEntries(Object.entries(configs).map(([k,v])=>[k,V5Architecture.normalize(v)])),legacy:JSON.parse(localStorage.getItem(legacy)||'null'),projectThemes:JSON.parse(localStorage.getItem('zz-v5-editor-project-themes-v1')||'{}'),ratings:JSON.parse(localStorage.getItem('zz-v5-editor-ratings-v1')||'{}'),sharedData:window.V51Model?.data()||{}}}
 // The normal catalogue only receives explicitly saved overrides. Its renderer and geometry remain in charge.
 const cardLimits=new WeakMap(),savedGeometry=new WeakMap();
@@ -105,8 +121,8 @@ function cardLayout(root,state){const entries=map(root),bindings=window.V51Model
 function fitCardLayouts(){const results=document.querySelector('#results');const cards=results?[...results.querySelectorAll(':scope>.project-item')]:[];let minimum=0;const preview=new URLSearchParams(location.search).has('ve-preview')||new URLSearchParams(location.search).has('ve-template-render'),listColumns=preview?1:innerWidth<=600?1:innerWidth<=1000?2:innerWidth<1700?3:4;if(results?.classList.contains('list'))results.style.setProperty('grid-template-columns','repeat('+listColumns+',minmax(0,1fr))','important');
 for(const root of [...cards,...document.querySelectorAll('.dossier')]){const limits=cardLimits.get(root)||{};const set=(k,v)=>root.style.setProperty(k,v,'important');
 for(const key of ['minWidth','maxWidth','minHeight','maxHeight']){const value=limits[key];if(typeof value!=='number')continue;const css=cssName(key);if(key.endsWith('Width'))set(css,key==='maxWidth'&&value===0?'100%':'min(100%, '+value+'px)');else set(css,key==='maxHeight'&&value===0?'none':value+'px')}
-if(typeof limits.maxWidth==='number'&&limits.maxWidth>0)set('width','100%');
-if(['minHeight','maxHeight'].some(k=>typeof limits[k]==='number')){set('height','auto');root.querySelector('.card-body')?.style.setProperty('height','auto','important');if(limits.maxHeight>0)set('overflow','auto')}
+if(typeof limits.maxWidth==='number'&&limits.maxWidth>0&&limits.width===undefined)set('width','100%');
+if(['minHeight','maxHeight'].some(k=>typeof limits[k]==='number')){if(limits.heightMode!=='exact'){set('height','auto');root.querySelector('.card-body')?.style.setProperty('height','auto','important')}if(limits.maxHeight>0)set('overflow','auto')}
 if(root.parentElement===results&&root.matches('.project-row[data-project="hashgarden-demo"]')){
 // Measure the complete authored composition, without the old forced aspect height
 // or a scrollbar stealing width. Only presentation changes; saved limits stay intact.
@@ -156,7 +172,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide();if((e.key=
 addEventListener('resize',()=>requestAnimationFrame(fitCardLayouts));
 addEventListener('scroll',tipHide,true);addEventListener('resize',tipHide);
 
-window.V5EditorSupport={applyAnchors,clearAnchors,restoreOwnerList,adaptHeader,ownsGeometry,paint,cardLayout,fitCardLayouts,tooltips,build,legacy,views,devices,key,device,safeSource,library,sanitize,map,additions,asset,background,backgrounds,setStyle,read,bundle};
+window.V5EditorSupport={applyAnchors,clearAnchors,restoreOwnerList,adaptHeader,ownsGeometry,paint,cardLayout,fitCardLayouts,tooltips,build,legacy,views,devices,key,device,safeSource,library,sanitize,map,additions,asset,background,backgrounds,setStyle,clearCssConflicts,cssParts,read,bundle};
 })();
 
 /* F12 imports are declarations, never executable stylesheets or selectors. */
