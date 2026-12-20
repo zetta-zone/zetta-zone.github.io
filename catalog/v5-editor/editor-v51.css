@@ -590,3 +590,55 @@ body.ve-host .ve-panel-visibility[hidden],body.ve-host #host-panels-restore[hidd
 body.ve-host #host-panels-restore{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:2100;height:34px;padding:4px 10px;font:600 12px system-ui;border:1px solid #6c9bb4;border-radius:6px;background:#19374a;color:#fff;cursor:pointer}
 
 body.ve-host .ve-panel-visibility button[data-structure-help]{flex:0 0 34px;width:34px;min-width:34px;padding:0}
+
+/* V5 editor: compact structure and independent settings windows.
+   Scope every rule to editor UI, never to the project card. */
+.ve-panel .ve-tree-toolbar{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,30px);gap:4px;align-items:center;margin:0 0 4px;flex:none}
+.ve-panel .ve-tree-toolbar input{min-width:0;width:100%;margin:0;padding:4px 6px;min-height:30px;font-size:12px}
+.ve-panel .ve-tree-toolbar button,.ve-panel .ve-tree-actions button{width:100%;min-width:0;min-height:30px;margin:0;padding:2px;font-size:18px;line-height:1}
+.ve-panel .ve-tree-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none;margin:4px 0 0}
+body.ve-host .ve-host-layout>.v51-structure-column{display:flex;flex-direction:column;gap:4px}
+body.ve-host .v51-structure-column>.v51-persistent-tree{order:0;flex:1 1 0;min-height:0;height:auto;overflow:hidden}
+body.ve-host .v51-structure-column #v51-tree{min-height:0}
+body.ve-host .v51-structure-column.ve-has-settings-windows>.v51-persistent-tree{flex:0 1 var(--ve-tree-ratio,55%);min-height:min(140px,40%)}
+.ve-settings-splitter{order:1;flex:0 0 9px;min-height:9px;cursor:row-resize;touch-action:none;border-radius:4px;background:#1e4254;position:relative}
+.ve-settings-splitter::after{content:'';position:absolute;inset:3px calc(50% - 25px);border-top:2px solid #86b9c9}
+.ve-settings-splitter:focus-visible{outline:2px solid #77dace}
+.ve-settings-dock{order:2;flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:6px;align-content:start;align-items:start;padding:0 1px 5px}
+.ve-settings-dock[hidden],.ve-settings-splitter[hidden],.ve-settings-nav [hidden]{display:none!important}
+.ve-setting-window{min-width:0;border:1px solid #4b7f90;border-radius:7px;background:#132d3d;overflow:hidden}
+.ve-setting-window-head{display:flex;align-items:center;gap:5px;padding:4px 6px;border-bottom:1px solid #426478;background:#1c4253;min-width:0}
+.ve-setting-window-head strong{flex:1;min-width:0;font:600 12px/1.3 system-ui;overflow-wrap:anywhere}
+.ve-panel .ve-setting-window-head button{width:auto;min-width:28px;min-height:28px;margin:0;padding:2px 6px;font-size:16px;flex:none}
+.ve-setting-window>.ve-docked-control{display:block!important;box-sizing:border-box;width:100%;padding:5px 7px;margin:0;border:0;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.ve-docked-control>summary{display:none!important}
+.ve-setting-window .ve-control-pair{display:grid;grid-template-columns:minmax(0,1fr) 59px;gap:6px;align-items:center;width:100%;min-width:0}
+.ve-setting-window .ve-control-pair input{min-width:0;width:100%;margin:0;min-height:28px}
+.ve-setting-window .ve-control-pair input[type=range]{accent-color:#67d7cf;padding:0}
+.ve-setting-window label{font-size:12px;margin:6px 0}
+.ve-setting-window input,.ve-setting-window select,.ve-setting-window textarea{min-height:30px;padding:4px 6px}
+.ve-setting-window .ve-css-results{max-height:none;overflow:visible}
+.ve-settings-nav{display:grid;gap:4px}
+.ve-settings-nav .ve-setting-trigger{display:block;width:100%;min-height:32px;text-align:left;margin:0;padding:5px 8px;white-space:normal}
+.ve-settings-nav .ve-setting-trigger::after{content:'＋';float:right}
+.ve-settings-nav .ve-setting-trigger.is-open{background:#225564;border-color:#76d6c7}
+.ve-settings-nav .ve-setting-trigger.is-open::after{content:'−'}
+.ve-panel .ve-appearance-scope{font-size:11px;margin:5px 0}
+.ve-panel .ve-appearance-scope select{min-height:30px;font-size:11px}
+.ve-panel .ve-selection:has(.ve-css-toggle){display:flex;align-items:center;gap:4px}
+.ve-selection-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.ve-panel .ve-selection button:is(.ve-css-toggle,.ve-css-popout-button){width:auto;min-width:0;min-height:27px;font-size:11px;white-space:nowrap;margin:0;padding:3px 6px;flex:none}
+.ve-panel .ve-css-toggle[aria-pressed=true]{background:#225564;border-color:#76d6c7}
+body.ve-css-popup-body{margin:0;background:#102334;color:#edf6ff;font:13px/1.45 system-ui,sans-serif}
+body.ve-css-popup-body>.ve-css-popup-panel{position:static;inset:auto;width:auto;max-width:none;min-height:100vh;padding:8px;overflow:visible;border:0;border-radius:0;box-shadow:none}
+.ve-css-popup-panel .ve-setting-window-head{position:sticky;top:0;z-index:5}
+.ve-css-popup-panel>.ve-docked-control{display:block!important;min-width:0;padding:7px 0}
+.ve-css-popup-panel .ve-css-results{max-height:none;overflow:visible}
+@media(min-width:1100px){
+ body.ve-host:not(.ve-panel-bottom,.ve-phone) .ve-host-layout>.v51-structure-column{flex-basis:var(--ve-structure-width,300px);width:var(--ve-structure-width,300px)}
+ .ve-structure-width-grip{position:absolute;inset:0 auto 0 0;width:7px;z-index:5;cursor:col-resize;touch-action:none}
+ body.ve-host:not(.ve-dock-right) .ve-structure-width-grip{left:auto;right:0}
+ .ve-structure-width-grip:hover,.ve-structure-width-grip:focus-visible{background:#77dace66;outline:1px solid #77dace}
+}
+@media(max-width:1099px){.ve-structure-width-grip{display:none!important}}
+body.ve-host:is(.ve-panel-bottom,.ve-phone) .ve-structure-width-grip{display:none!important}
