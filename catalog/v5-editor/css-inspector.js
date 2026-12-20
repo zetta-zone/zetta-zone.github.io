@@ -140,9 +140,9 @@ function install({panel,root,getNode,getState,change,selectNode,nodeId,refreshSi
  const el=(tag,txt,cls)=>{const a=d.createElement(tag);if(txt!==undefined)a.textContent=txt;if(cls)a.className=cls;return a};
  const button=(txt,fn)=>{const a=el('button',txt);a.type='button';a.onclick=fn;return a};
  const box=el('details',undefined,'ve-css-inspector');box.id='ve-css-inspector';box.append(el('summary','CSS · Инспектор'));
- const note=el('p','Правки действуют на весь предпросмотр текущего проекта/вида/устройства. Сохранение и JSON сохраняют черновик. Для публикации выгрузите CSS (без комментариев) и проверьте все карточки. Inline-правки имеют приоритет над визуальными настройками, сохраняются в JSON и работают на соответствующей карточке.');
+ const note=el('p','Правки действуют на весь предпросмотр текущего проекта/вида/устройства. JSON сохраняет правки этого вида. Для публикации исходных правил выгрузите CSS и проверьте карточки. Последующее визуальное изменение свойства заменяет связанную inline-правку, не затрагивая остальные свойства.');
  const target=el('strong'),filter=el('input');filter.type='search';filter.placeholder='Фильтр: width, flex, .header…';filter.setAttribute('aria-label','Фильтр CSS');
- const mode=el('select');[['all','Все правила'],['own','Только элемент'],['parents','Родители и ограничения'],['inactive','Неактивные условия'],['edited','Изменённые правила'],['layout','Конфликты размеров и размещения']].forEach(([value,text])=>mode.add(new Option(text,value)));
+ const mode=el('select');[['active','Действующие условия · элемент'],['conflicts','Возможные конфликты · элемент'],['own','Все правила элемента'],['all','Все правила и родители'],['parents','Родители и ограничения'],['inactive','Неактивные условия'],['edited','Изменённые правила'],['layout','Размеры и размещение']].forEach(([value,text])=>mode.add(new Option(text,value)));mode.value='active';
  const status=el('p');status.setAttribute('role','status');
  const format=el('select');format.setAttribute('aria-label','Режим редактирования CSS');format.add(new Option('Код CSS','code'));format.add(new Option('Свойства','props'));
  const quick=el('textarea');quick.rows=5;quick.placeholder='height: auto !important;\nalign-content: start;\nalign-items: stretch;';quick.setAttribute('aria-label','Вставить CSS выбранного элемента');
@@ -175,10 +175,11 @@ function install({panel,root,getNode,getState,change,selectNode,nodeId,refreshSi
    },'','Правка исходного CSS: '+x.prop);render();
   }catch(e){status.textContent=e.message}
  }
+ let conflictProperties=new Set();const parts=prop=>w.V5EditorSupport?.cssParts(prop)||[prop];
  function ruleBlock(entry,owner,n,needle){
   const rs=entry.rule.style,patches=(getState().cssRuleEdits||[]).filter(x=>x.file===entry.file&&x.selector===entry.selector&&JSON.stringify(x.path)===JSON.stringify(entry.path));
   const props=[...new Set([...Array.from(rs),...patches.map(x=>x.prop)])];
-  const visible=props.filter(p=>mode.value!=='layout'||/^(?:width|height|min-|max-|display|position|overflow|flex|grid|gap|padding|margin|align-|justify-|box-sizing)/.test(p)).filter(p=>!needle||entry.selector.toLowerCase().includes(needle)||entry.source.toLowerCase().includes(needle)||p.toLowerCase().includes(needle)||rs.getPropertyValue(p).toLowerCase().includes(needle));if(!visible.length&&mode.value==='layout'||needle&&!visible.length)return null;
+  const visible=props.filter(p=>mode.value!=='conflicts'||parts(p).some(x=>conflictProperties.has(x))).filter(p=>mode.value!=='layout'||/^(?:width|height|min-|max-|display|position|overflow|flex|grid|gap|padding|margin|align-|justify-|box-sizing)/.test(p)).filter(p=>!needle||entry.selector.toLowerCase().includes(needle)||entry.source.toLowerCase().includes(needle)||p.toLowerCase().includes(needle)||rs.getPropertyValue(p).toLowerCase().includes(needle));if(!visible.length&&(['layout','conflicts'].includes(mode.value)||needle))return null;
   const block=el('details',undefined,'ve-css-rule');const blockKey=JSON.stringify([describe(owner),entry.source,entry.path,entry.selector]);block.dataset.ruleKey=blockKey;block.open=opened.has(blockKey);
   const head=el('summary',entry.selector+(entry.active?'':' · неактивно')+(entry.unknown?' · условие проверяется браузером':'')+(patches.length?' · ✎':''));
   block.append(head,el('small',entry.source+' · правило '+entry.path.map(i=>i+1).join('.')+' · '+(owner===n?'элемент':'родитель '+describe(owner))),el('small',entry.contexts.map(c=>c.text).join(' → ')));
@@ -222,11 +223,15 @@ function install({panel,root,getNode,getState,change,selectNode,nodeId,refreshSi
   target.textContent=describe(n)+' · '+w.innerWidth+' px';
   const needle=filter.value.trim().toLowerCase(),a=collect(),parents=[];for(let p=n;p;p=p.parentElement)parents.push(p);
   const cs=w.getComputedStyle(n),r=n.getBoundingClientRect();
+  // Count competing active declarations on this element, not all selector matches.
+  const candidates=new Map(),add=style=>{for(const prop of Array.from(style))for(const part of parts(prop)){const value=style.getPropertyValue(part)||style.getPropertyValue(prop);if(!value)continue;const values=candidates.get(part)||new Set();values.add(value.trim());candidates.set(part,values)}};
+  if(mode.value==='conflicts'){add(n.style);for(const e of a.entries)if(e.active&&match(n,e.selector))add(e.rule.style);conflictProperties=new Set([...candidates].filter(([,v])=>v.size>1).map(([k])=>k));computedBox.open=true;}
+
   const geom=['display','position','box-sizing','width','height','min-width','max-width','min-height','max-height','overflow','flex','flex-basis','flex-shrink','flex-grow','grid-template-columns','grid-template-rows','gap','padding','padding-top','padding-right','padding-bottom','padding-left','margin','border','border-radius','align-items','align-content','justify-content','font-size','color'];
   values.textContent='Фактический размер: '+r.width.toFixed(1)+' × '+r.height.toFixed(1)+' px\n'+geom.map(p=>p+': '+cs.getPropertyValue(p)).join('\n');
   list.replaceChildren();let matches=0;
   for(const owner of parents){
-   if(mode.value==='own'&&owner!==n||mode.value==='parents'&&owner===n)continue;
+   if(['own','active','conflicts'].includes(mode.value)&&owner!==n||mode.value==='parents'&&owner===n)continue;
    const section=el('section');section.append(el('strong',owner===n?'Выбранный элемент':describe(owner)));if(owner!==n&&root.contains(owner))section.append(button('Выбрать родителя',()=>selectNode(owner)));
    const ownerId=nodeId(owner),inlineFile=ownerId?'inline:'+ownerId:'';
    const hasInlinePatch=(getState().cssRuleEdits||[]).some(x=>x.file===inlineFile);
@@ -234,13 +239,13 @@ function install({panel,root,getNode,getState,change,selectNode,nodeId,refreshSi
     const inline=ruleBlock({rule:{style:owner.style},selector:'style=""',source:'HTML / визуальный редактор',file:inlineFile,path:[],contexts:[],active:true,editable:!!ownerId},owner,n,needle);if(inline){section.append(inline);matches++;}
    }
    for(const e of a.entries.slice().reverse()){
-    if(!match(owner,e.selector))continue;
+    if(!match(owner,e.selector)||(['active','conflicts','layout'].includes(mode.value)&&!e.active))continue;
     if(mode.value==='inactive'&&e.active||mode.value==='edited'&&!(getState().cssRuleEdits||[]).some(x=>x.file===e.file&&x.selector===e.selector&&JSON.stringify(x.path)===JSON.stringify(e.path)))continue;
     const b=ruleBlock(e,owner,n,needle);if(b){section.append(b);matches++}
    }
    if(section.querySelector('.ve-css-rule'))list.append(section);
   }
-  list.scrollTop=scroll;status.textContent=matches+' совпавших правил. '+(a.blocked.length?'Недоступные таблицы: '+a.blocked.join(', ')+'. ':'')+(issues.length?'Не применены: '+issues.join('; '):'');
+  list.scrollTop=scroll;status.textContent=(mode.value==='conflicts'?conflictProperties.size+' свойств с различными активными значениями; '+matches+' правил. Итог смотрите в вычисленных значениях, влияние — через «Проверить влияние». ':matches+' правил в выбранном фильтре. ')+(a.blocked.length?'Недоступные таблицы: '+a.blocked.join(', ')+'. ':'')+(issues.length?'Не применены: '+issues.join('; '):'');
  }
  const queue=()=>{if(!box.open||renderQueued)return;renderQueued=true;w.requestAnimationFrame(()=>{renderQueued=false;render()})};
  box.addEventListener('toggle',()=>{if(box.open)render()});filter.oninput=queue;mode.onchange=render;
